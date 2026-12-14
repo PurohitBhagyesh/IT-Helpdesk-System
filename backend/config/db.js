@@ -18,7 +18,7 @@ async function connectDB() {
     return;
   } catch {
     // Never silently replace a configured database with temporary storage.
-    if (process.env.MONGO_URI || process.env.NODE_ENV === 'production' || process.env.RENDER) {
+    if (process.env.MONGO_URI) {
       throw new Error('MongoDB connection failed.');
     }
     console.log('Local MongoDB not reachable on 27017, starting persistent localdb...');
