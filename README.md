@@ -22,7 +22,7 @@ A minimal, full-stack **MERN** IT incident intake, automated triage, and ticket 
 - **Dual Portal Authentication & Company Enrollment:**
   - **Employee & IT Staff Portal:** Dedicated sign-in for Employees and IT Technicians with password visibility toggles, inline validation, and role-labeled demo accounts.
   - **Admin Portal & Company Enrollment:** Dedicated administrator sign-in plus **Enroll your company** onboarding with organization name, department selection, live password strength checklist (minimum 8 characters, 1 uppercase, 1 lowercase), and password confirmation.
-- **Monochrome Obsidian UI:** Pure dark charcoal/obsidian surfaces with minimal blue focus/active states, red required-field indicators, and dot-free status/priority badges and timelines.
+- **Monochrome Obsidian UI:** Pure dark charcoal/obsidian surfaces with minimal blue focus/active states, red required-field indicators, dot-free badges/timelines, and smooth GPU-accelerated page and tab transitions (`prefers-reduced-motion` aware).
 - **Employee Incident Desk:** Submit hardware, software, network, or access tickets with search and status filters; rule-based keyword triage assigns category, priority, and initial troubleshooting steps automatically.
 - **IT Technician Support Queue:** Filter incoming and assigned queues by priority or keyword, claim open tickets (`IN_PROGRESS`), re-route with logged system reasons, collaborate in the ticket thread, and close with final resolution notes (`RESOLVED`).
 - **Ticket Lifecycle & Activity Timeline:** Track every incident across a 3-stage lifecycle (`Open` → `In progress` → `Resolved`) with chronological activity events and direct messaging.

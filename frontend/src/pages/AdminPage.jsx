@@ -240,7 +240,7 @@ export function AdminPage({ user }) {
       {error && <div className="alert-banner is-error" role="alert">{error}</div>}
 
       {tab === 'analytics' && (
-        <div>
+        <div className="page-enter" key="tab-analytics">
           <div className="kpi-grid-5">
             <div className="stat-card">
               <div className="stat-label">Total incidents</div>
@@ -392,7 +392,7 @@ export function AdminPage({ user }) {
       )}
 
       {tab === 'users' && (
-        <div>
+        <div className="page-enter" key="tab-users">
           <div className="row g-4 align-items-start">
             <div className="col-12 col-xl-4">
               <div className="card">
@@ -565,7 +565,7 @@ export function AdminPage({ user }) {
       )}
 
       {tab === 'enquiries' && (
-        <div className="card card-flush">
+        <div className="card card-flush page-enter" key="tab-enquiries">
           <div className="card-header">
             <div>
               <h3>Administrator mailbox</h3>
