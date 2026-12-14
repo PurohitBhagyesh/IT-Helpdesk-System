@@ -126,11 +126,11 @@ export function LoginPage({ onLogin }) {
           <BrandLogo />
         </div>
 
-        <div>
+        <div className="auth-left-body">
           <div style={{ maxWidth: 560 }}>
-            <h1 className="auth-hero-title">Streamlined IT support and incident resolution</h1>
+            <h1 className="auth-hero-title">Reliable IT support and incident management</h1>
             <p className="auth-hero-subtitle">
-              Report workplace technical issues cleanly, dispatch tickets to IT specialists, and monitor resolution metrics across your organization.
+              Log technical problems in seconds, connect with IT technicians, and track every resolution from open to closed.
             </p>
           </div>
 
@@ -148,10 +148,6 @@ export function LoginPage({ onLogin }) {
               <span>Track incident volume, category share, and priority distribution live</span>
             </div>
           </div>
-        </div>
-
-        <div className="auth-left-footer">
-          <span>IT Helpdesk System</span>
         </div>
       </div>
 

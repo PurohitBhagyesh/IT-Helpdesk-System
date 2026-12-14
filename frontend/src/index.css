@@ -947,8 +947,13 @@ textarea.form-control {
   padding: 40px clamp(32px, 5vw, 68px);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 32px;
+}
+
+.auth-left-body {
+  margin: auto 0;
+  padding-bottom: 32px;
 }
 
 .auth-hero-title {
@@ -962,16 +967,6 @@ textarea.form-control {
   font-size: 16.5px;
   line-height: 1.65;
   color: var(--text-secondary);
-}
-
-.auth-left-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--text-muted);
-  padding-top: 16px;
-  border-top: 1px solid var(--border-hairline);
 }
 
 .auth-summary-list {
