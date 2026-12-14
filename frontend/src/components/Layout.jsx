@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { BrandLogo } from './BrandLogo';
@@ -13,6 +13,7 @@ export function getHomePath(role) {
 export function Layout({ user, onLogout }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
@@ -21,6 +22,8 @@ export function Layout({ user, onLogout }) {
   const [enquiryError, setEnquiryError] = useState('');
   const [sending, setSending] = useState(false);
   const [myEnquiries, setMyEnquiries] = useState([]);
+  const accountMenuRef = useRef(null);
+  const accountMenuButtonRef = useRef(null);
   const [dismissedIds, setDismissedIds] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('dismissed_marked_enquiries') || '[]');
@@ -47,6 +50,30 @@ export function Layout({ user, onLogout }) {
   useEffect(() => {
     loadMyEnquiries();
   }, [user?.id, location.pathname, contactOpen]);
+
+  useEffect(() => {
+    if (!accountMenuOpen) return undefined;
+
+    function handlePointerDown(event) {
+      if (!accountMenuRef.current?.contains(event.target)) {
+        setAccountMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        setAccountMenuOpen(false);
+        accountMenuButtonRef.current?.focus();
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [accountMenuOpen]);
 
   function dismissNotification(id) {
     const next = [...dismissedIds, id];
@@ -101,41 +128,58 @@ export function Layout({ user, onLogout }) {
           </Link>
 
           <div className="nav-actions">
-            {user.role !== 'ADMIN' && (
+            <div className="account-menu-wrap" ref={accountMenuRef}>
               <button
+                ref={accountMenuButtonRef}
                 type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => {
-                  setEmpCode(user.employeeIdCode || '');
-                  setEnquiryError('');
-                  setFeedback('');
-                  setContactOpen(true);
-                }}
+                className="account-menu-toggle"
+                aria-label={accountMenuOpen ? 'Close account menu' : 'Open account menu'}
+                aria-expanded={accountMenuOpen}
+                aria-controls="account-menu"
+                onClick={() => setAccountMenuOpen((open) => !open)}
               >
-                <svg className="icon" viewBox="0 0 24 24">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                  <polyline points="22,6 12,13 2,6" />
+                <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
-                Contact admin
               </button>
-            )}
 
-            <div className="user-pill">
-              <div className="user-avatar">{(user.name || 'U').charAt(0).toUpperCase()}</div>
-              <span>{user.name}</span>
-              <span className="user-code">{user.employeeIdCode || user.role}</span>
+              <div id="account-menu" className="account-menu" hidden={!accountMenuOpen}>
+                <div className="account-menu-heading">
+                  <strong>{user.name}</strong>
+                  <span>
+                    {user.role === 'ADMIN' ? 'Administrator' : (user.role === 'IT_STAFF' ? 'IT Technician' : 'Employee')}
+                    {' · '}
+                    {user.employeeIdCode || user.role}
+                  </span>
+                </div>
+                {user.role !== 'ADMIN' && (
+                  <button
+                    type="button"
+                    className="account-menu-item"
+                    onClick={() => {
+                      setAccountMenuOpen(false);
+                      setEmpCode(user.employeeIdCode || '');
+                      setEnquiryError('');
+                      setFeedback('');
+                      setContactOpen(true);
+                    }}
+                  >
+                    Contact administrator
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="account-menu-item"
+                  onClick={() => {
+                    setAccountMenuOpen(false);
+                    onLogout();
+                    navigate('/');
+                  }}
+                >
+                  Sign out
+                </button>
+              </div>
             </div>
-
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => {
-                onLogout();
-                navigate('/');
-              }}
-            >
-              Sign out
-            </button>
           </div>
         </div>
       </nav>

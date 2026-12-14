@@ -627,7 +627,7 @@ export function AdminPage({ user }) {
                     const isMarked = e.status === 'MARKED' || e.status === 'RESOLVED';
                     return (
                       <tr key={e._id}>
-                        <td><span className="code-chip">{e.employeeIdCode || 'ID'}</span></td>
+                        <td><span className="code-chip mailbox-code-chip">{e.employeeIdCode || 'ID'}</span></td>
                         <td>
                           <div style={{ fontWeight: 500 }}>{e.senderName}</div>
                           <div className="mono" style={{ fontSize: 12, color: 'var(--text-muted)' }}>{e.senderEmail}</div>
