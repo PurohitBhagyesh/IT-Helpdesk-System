@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api';
+import { BrandLogo } from './BrandLogo';
 
 export function getHomePath(role) {
   if (role === 'ADMIN') return '/admin';
@@ -10,6 +11,7 @@ export function getHomePath(role) {
 
 export function Layout({ user, onLogout }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [contactOpen, setContactOpen] = useState(false);
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
@@ -38,18 +40,10 @@ export function Layout({ user, onLogout }) {
 
   return (
     <div>
-      {/* Master Page Top Navigation */}
       <nav className="navbar">
         <div className="navbar-inner">
           <Link to={getHomePath(user.role)} className="brand">
-            <div className="brand-mark" aria-hidden="true">
-              <svg className="icon" viewBox="0 0 24 24">
-                <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                <path d="M2 17l10 5 10-5" />
-                <path d="M2 12l10 5 10-5" />
-              </svg>
-            </div>
-            <span>{user.companyName || 'Helpdesk'}</span>
+            <BrandLogo subtitle={user.companyName} />
           </Link>
 
           <div className="nav-actions">
@@ -90,12 +84,12 @@ export function Layout({ user, onLogout }) {
         </div>
       </nav>
 
-      {/* Child Route View (Bootstrap Responsive Container) */}
       <main className="container-xl app-shell px-4">
-        <Outlet />
+        <div className="page-enter" key={location.pathname}>
+          <Outlet />
+        </div>
       </main>
 
-      {/* Shared Contact Admin Modal */}
       {contactOpen && (
         <div className="modal-overlay" role="dialog" aria-modal="true">
           <div className="modal-dialog">

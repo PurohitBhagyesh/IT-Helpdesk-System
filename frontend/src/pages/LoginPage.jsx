@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
+import { BrandLogo } from '../components/BrandLogo';
 import { getHomePath } from '../components/Layout';
 
 const DEPARTMENTS = [
@@ -15,16 +16,12 @@ const DEPARTMENTS = [
 export function LoginPage({ onLogin }) {
   const navigate = useNavigate();
 
-  // Top portal mode: 'workforce' (Employee / IT Staff) or 'admin'
   const [portal, setPortal] = useState('workforce');
-  // Toggle on Administrator tab: false = Admin sign in, true = Enroll your company
   const [enrollingCompany, setEnrollingCompany] = useState(false);
 
-  // Sign-in fields
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  // Enroll company (Admin registration) fields
   const [regUsername, setRegUsername] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
@@ -126,60 +123,63 @@ export function LoginPage({ onLogin }) {
     <div className="auth-split">
       <div className="auth-left">
         <div className="brand">
-          <div className="brand-mark" aria-hidden="true">
-            <svg className="icon" viewBox="0 0 24 24">
-              <path d="M12 2L2 7l10 5 10-5-10-5z" />
-              <path d="M2 17l10 5 10-5" />
-              <path d="M2 12l10 5 10-5" />
-            </svg>
-          </div>
-          <span>Helpdesk</span>
+          <BrandLogo />
         </div>
 
         <div>
-          <div style={{ maxWidth: 560 }}>
-            <h1 style={{ marginBottom: 16 }}>IT incident intake and rule-based triage for internal teams</h1>
-            <p style={{ fontSize: 16, lineHeight: 1.6 }}>
-              MERN Stack edition built with MongoDB, Express.js, React.js, and Node.js. Employees submit technical faults, automated rules classify category and priority, and technicians resolve tickets in a shared thread.
+          <div style={{ maxWidth: 500 }}>
+            <h1 style={{ marginBottom: 14 }}>Internal IT support and incident tracking</h1>
+            <p style={{ fontSize: 15, lineHeight: 1.6 }}>
+              Report technical issues, route incidents to IT technicians, and track resolution progress in one place.
             </p>
           </div>
 
-          <div className="preview-window" aria-label="Sample triage queue">
-            <div className="preview-bar">
-              <span>Triage Queue</span>
-              <span className="mono">MongoDB collection</span>
+          <div className="auth-features">
+            <div className="auth-feature-item">
+              <svg className="icon" viewBox="0 0 24 24">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+              <div>
+                <div className="auth-feature-title">Automated incident triage</div>
+                <div className="auth-feature-desc">
+                  Classifies network, hardware, software, and access issues with initial troubleshooting steps.
+                </div>
+              </div>
             </div>
-            <div>
-              <div className="preview-row">
-                <span className="code-chip">#101</span>
-                <span>Wi-Fi disconnects in Conference Room B</span>
-                <span className="meta-tag">NETWORK</span>
-                <span className="status-badge badge-open"><span className="status-dot" />Open</span>
+
+            <div className="auth-feature-item">
+              <svg className="icon" viewBox="0 0 24 24">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+              <div>
+                <div className="auth-feature-title">Support queue and thread</div>
+                <div className="auth-feature-desc">
+                  Technicians accept or re-route tickets, collaborate directly, and record final resolution notes.
+                </div>
               </div>
-              <div className="preview-row">
-                <span className="code-chip">#102</span>
-                <span>Laptop screen remains black on startup</span>
-                <span className="meta-tag">HARDWARE</span>
-                <span className="status-badge badge-inprogress"><span className="status-dot" />In progress</span>
-              </div>
-              <div className="preview-row">
-                <span className="code-chip">#103</span>
-                <span>Forgot company intranet password</span>
-                <span className="meta-tag">ACCESS</span>
-                <span className="status-badge badge-resolved"><span className="status-dot" />Resolved</span>
+            </div>
+
+            <div className="auth-feature-item">
+              <svg className="icon" viewBox="0 0 24 24">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              <div>
+                <div className="auth-feature-title">Role-based administration</div>
+                <div className="auth-feature-desc">
+                  Organizations enroll admins to provision employees, manage technicians, and review analytics.
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-          GTU DI05000011 Skill-Based Training Mini Project — MERN Stack
+          IT Helpdesk
         </div>
       </div>
 
       <div className="auth-right">
         <div className="auth-card">
-          {/* Primary Portal Switcher: Workforce vs Administrator */}
           <div className="segmented segmented-full" role="tablist" aria-label="Portal role">
             <button
               type="button"
@@ -200,7 +200,7 @@ export function LoginPage({ onLogin }) {
           {error && <div className="alert-banner is-error">{error}</div>}
 
           {!showEnrollForm ? (
-            <div>
+            <div className="auth-panel-enter" key={`${portal}-signin`}>
               <div style={{ marginBottom: 20 }}>
                 <h2 style={{ fontSize: 20, marginBottom: 4 }}>
                   {portal === 'admin' ? 'Administrator sign in' : 'Workforce sign in'}
@@ -277,7 +277,7 @@ export function LoginPage({ onLogin }) {
               </div>
             </div>
           ) : (
-            <div>
+            <div className="auth-panel-enter" key="admin-enroll">
               <div style={{ marginBottom: 20 }}>
                 <h2 style={{ fontSize: 20, marginBottom: 4 }}>Enroll your company</h2>
                 <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
