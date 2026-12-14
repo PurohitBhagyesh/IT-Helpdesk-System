@@ -1,4 +1,4 @@
-# IT Helpdesk — AI-Based IT Support & Helpdesk System
+# IT Helpdesk System
 
 A minimal, full-stack **MERN** IT incident intake, automated triage, and ticket management platform built with **HTML5**, **CSS3**, **Bootstrap 5**, **JavaScript**, **React.js**, **Node.js**, **Express.js**, and **MongoDB**.
 
@@ -76,7 +76,7 @@ ai-it-helpdesk-system/
 │   └── server.js
 ├── frontend/
 │   ├── src/
-│   │   ├── components/  Layout, BrandLogo, PieChart, StatusBadge
+│   │   ├── components/  Layout, BrandLogo, Modal, PieChart, SystemScene3D, StatusBadge
 │   │   ├── pages/       LoginPage, EmployeePage, StaffPage, AdminPage, TicketDetailsPage
 │   │   ├── api.js       REST client with local fallback
 │   │   └── index.css    Dark Graphite theme (Plus Jakarta Sans, Space Grotesk, IBM Plex Mono)

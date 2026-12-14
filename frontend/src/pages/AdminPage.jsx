@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { Modal } from '../components/Modal';
 import { PieChart } from '../components/PieChart';
 import { PriorityBadge, StatusBadge } from '../components/StatusBadge';
 
@@ -421,58 +422,50 @@ export function AdminPage({ user }) {
       )}
 
       {editingUser && (
-        <div className="modal-overlay" role="dialog" aria-modal="true">
-          <div className="modal-dialog">
-            <div className="modal-header">
-              <div>
-                <h3>Edit {editingUser.name}</h3>
-                <p className="card-subtitle">{editingUser.email}</p>
+        <Modal
+          title={`Edit ${editingUser.name}`}
+          subtitle={editingUser.email}
+          onClose={() => setEditingUser(null)}
+        >
+          <form onSubmit={handleSaveUser}>
+            <div className="form-row-2">
+              <div className="form-group">
+                <label>Name</label>
+                <input className="form-control" value={editingUser.name} onChange={(e) => setEditingUser({ ...editingUser, name: e.target.value })} required />
               </div>
-              <button type="button" className="modal-close" onClick={() => setEditingUser(null)} aria-label="Close">
-                <svg className="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-              </button>
+              <div className="form-group">
+                <label>ID code</label>
+                <input className="form-control mono" value={editingUser.employeeIdCode || ''} onChange={(e) => setEditingUser({ ...editingUser, employeeIdCode: e.target.value })} />
+              </div>
+            </div>
+            <div className="form-row-2">
+              <div className="form-group">
+                <label>Role</label>
+                <select className="form-control" value={editingUser.role} onChange={(e) => setEditingUser({ ...editingUser, role: e.target.value })}>
+                  <option value="EMPLOYEE">Employee</option>
+                  <option value="IT_STAFF">IT technician</option>
+                  <option value="ADMIN">Administrator</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label>Department</label>
+                <input className="form-control" value={editingUser.department || ''} onChange={(e) => setEditingUser({ ...editingUser, department: e.target.value })} />
+              </div>
             </div>
 
-            <form onSubmit={handleSaveUser}>
-              <div className="form-row-2">
-                <div className="form-group">
-                  <label>Name</label>
-                  <input className="form-control" value={editingUser.name} onChange={(e) => setEditingUser({ ...editingUser, name: e.target.value })} required />
-                </div>
-                <div className="form-group">
-                  <label>ID code</label>
-                  <input className="form-control mono" value={editingUser.employeeIdCode || ''} onChange={(e) => setEditingUser({ ...editingUser, employeeIdCode: e.target.value })} />
-                </div>
+            <div className="modal-footer" style={{ justifyContent: 'space-between' }}>
+              {editingUser.id !== user.id ? (
+                <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteUser(editingUser.id, editingUser.name)}>
+                  Delete account
+                </button>
+              ) : <span />}
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button type="button" className="btn btn-secondary" onClick={() => setEditingUser(null)}>Cancel</button>
+                <button type="submit" className="btn btn-primary">Save changes</button>
               </div>
-              <div className="form-row-2">
-                <div className="form-group">
-                  <label>Role</label>
-                  <select className="form-control" value={editingUser.role} onChange={(e) => setEditingUser({ ...editingUser, role: e.target.value })}>
-                    <option value="EMPLOYEE">Employee</option>
-                    <option value="IT_STAFF">IT technician</option>
-                    <option value="ADMIN">Administrator</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label>Department</label>
-                  <input className="form-control" value={editingUser.department || ''} onChange={(e) => setEditingUser({ ...editingUser, department: e.target.value })} />
-                </div>
-              </div>
-
-              <div className="modal-footer" style={{ justifyContent: 'space-between' }}>
-                {editingUser.id !== user.id ? (
-                  <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteUser(editingUser.id, editingUser.name)}>
-                    Delete account
-                  </button>
-                ) : <span />}
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button type="button" className="btn btn-secondary" onClick={() => setEditingUser(null)}>Cancel</button>
-                  <button type="submit" className="btn btn-primary">Save changes</button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
+            </div>
+          </form>
+        </Modal>
       )}
     </div>
   );

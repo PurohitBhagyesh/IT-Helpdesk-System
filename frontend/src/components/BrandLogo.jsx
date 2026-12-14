@@ -25,7 +25,7 @@ export function BrandLogo({ subtitle }) {
         </svg>
       </span>
       <span className="brand-text">
-        <span>IT Helpdesk</span>
+        <span>IT Helpdesk System</span>
         {subtitle && <span className="brand-sub">{subtitle}</span>}
       </span>
     </span>

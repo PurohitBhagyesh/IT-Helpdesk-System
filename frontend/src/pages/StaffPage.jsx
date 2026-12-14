@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { PriorityBadge, StatusBadge } from '../components/StatusBadge';
+import { Modal } from '../components/Modal';
 
 export function StaffPage({ user }) {
   const [tickets, setTickets] = useState([]);
@@ -182,35 +183,27 @@ export function StaffPage({ user }) {
       </div>
 
       {rejectTarget && (
-        <div className="modal-overlay" role="dialog" aria-modal="true">
-          <div className="modal-dialog">
-            <div className="modal-header">
-              <div>
-                <h3>Re-route incident #{rejectTarget.ticketNumber}</h3>
-                <p className="card-subtitle">{rejectTarget.title}</p>
-              </div>
-              <button type="button" className="modal-close" onClick={() => setRejectTarget(null)} aria-label="Close">
-                <svg className="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-              </button>
+        <Modal
+          title={`Re-route incident #${rejectTarget.ticketNumber}`}
+          subtitle={rejectTarget.title}
+          onClose={() => setRejectTarget(null)}
+        >
+          <form onSubmit={handleConfirmReject}>
+            <div className="form-group">
+              <label>Reason</label>
+              <select className="form-control" value={reason} onChange={(e) => setReason(e.target.value)}>
+                <option value="Hardware specialty required - Re-routing to Tier-2 technician">Hardware specialty required - Re-routing to Tier-2 technician</option>
+                <option value="Network infrastructure access required">Network infrastructure access required</option>
+                <option value="Security clearance required">Security clearance required</option>
+                <option value="Technician workload at capacity">Technician workload at capacity</option>
+              </select>
             </div>
-
-            <form onSubmit={handleConfirmReject}>
-              <div className="form-group">
-                <label>Reason</label>
-                <select className="form-control" value={reason} onChange={(e) => setReason(e.target.value)}>
-                  <option value="Hardware specialty required - Re-routing to Tier-2 technician">Hardware specialty required - Re-routing to Tier-2 technician</option>
-                  <option value="Network infrastructure access required">Network infrastructure access required</option>
-                  <option value="Security clearance required">Security clearance required</option>
-                  <option value="Technician workload at capacity">Technician workload at capacity</option>
-                </select>
-              </div>
-              <div className="modal-footer">
-                <button type="button" className="btn btn-secondary" onClick={() => setRejectTarget(null)}>Cancel</button>
-                <button type="submit" className="btn btn-danger">Confirm re-route</button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div className="modal-footer">
+              <button type="button" className="btn btn-secondary" onClick={() => setRejectTarget(null)}>Cancel</button>
+              <button type="submit" className="btn btn-danger">Confirm re-route</button>
+            </div>
+          </form>
+        </Modal>
       )}
     </div>
   );

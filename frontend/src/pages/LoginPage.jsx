@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { BrandLogo } from '../components/BrandLogo';
 import { getHomePath } from '../components/Layout';
+import { Hero3DSystem } from '../components/SystemScene3D';
 
 const DEPARTMENTS = [
   'IT Operations',
@@ -128,53 +129,17 @@ export function LoginPage({ onLogin }) {
 
         <div>
           <div style={{ maxWidth: 500 }}>
-            <h1 style={{ marginBottom: 14 }}>Internal IT support and incident tracking</h1>
+            <h1 style={{ marginBottom: 12 }}>Internal IT support and incident tracking</h1>
             <p style={{ fontSize: 15, lineHeight: 1.6 }}>
-              Report technical issues, route incidents to IT technicians, and track resolution progress in one place.
+              Report technical issues, route incidents to IT technicians, and monitor operations in an interactive 3D workspace.
             </p>
           </div>
 
-          <div className="auth-features">
-            <div className="auth-feature-item">
-              <svg className="icon" viewBox="0 0 24 24">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-              </svg>
-              <div>
-                <div className="auth-feature-title">Automated incident triage</div>
-                <div className="auth-feature-desc">
-                  Classifies network, hardware, software, and access issues with initial troubleshooting steps.
-                </div>
-              </div>
-            </div>
-
-            <div className="auth-feature-item">
-              <svg className="icon" viewBox="0 0 24 24">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-              </svg>
-              <div>
-                <div className="auth-feature-title">Support queue and thread</div>
-                <div className="auth-feature-desc">
-                  Technicians accept or re-route tickets, collaborate directly, and record final resolution notes.
-                </div>
-              </div>
-            </div>
-
-            <div className="auth-feature-item">
-              <svg className="icon" viewBox="0 0 24 24">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              </svg>
-              <div>
-                <div className="auth-feature-title">Role-based administration</div>
-                <div className="auth-feature-desc">
-                  Organizations enroll admins to provision employees, manage technicians, and review analytics.
-                </div>
-              </div>
-            </div>
-          </div>
+          <Hero3DSystem />
         </div>
 
         <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-          IT Helpdesk
+          IT Helpdesk System
         </div>
       </div>
 

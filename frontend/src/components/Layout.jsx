@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { BrandLogo } from './BrandLogo';
+import { Modal } from './Modal';
+import { Floating3DWidget } from './SystemScene3D';
 
 export function getHomePath(role) {
   if (role === 'ADMIN') return '/admin';
@@ -91,71 +93,62 @@ export function Layout({ user, onLogout }) {
       </main>
 
       {contactOpen && (
-        <div className="modal-overlay" role="dialog" aria-modal="true">
-          <div className="modal-dialog">
-            <div className="modal-header">
-              <div>
-                <h3>Contact administrator</h3>
-                <p className="card-subtitle">Send an enquiry to the administrator mailbox</p>
-              </div>
-              <button type="button" className="modal-close" onClick={() => setContactOpen(false)} aria-label="Close">
-                <svg className="icon" viewBox="0 0 24 24">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
+        <Modal
+          title="Contact administrator"
+          subtitle="Send an enquiry to the administrator mailbox"
+          onClose={() => setContactOpen(false)}
+        >
+          <form onSubmit={handleSendEnquiry}>
+            <div className="form-group">
+              <label>Sender</label>
+              <input className="form-control" value={`${user.name} (${user.email})`} readOnly />
+            </div>
+            <div className="form-group">
+              <label>ID code</label>
+              <input
+                className="form-control mono"
+                value={empCode}
+                onChange={(e) => setEmpCode(e.target.value)}
+                placeholder="EMP-101"
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label>Subject</label>
+              <input
+                className="form-control"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                placeholder="Hardware request or escalation"
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label>Message</label>
+              <textarea
+                className="form-control"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="Provide details for the administrator"
+                required
+              />
             </div>
 
-            <form onSubmit={handleSendEnquiry}>
-              <div className="form-group">
-                <label>Sender</label>
-                <input className="form-control" value={`${user.name} (${user.email})`} readOnly />
-              </div>
-              <div className="form-group">
-                <label>ID code</label>
-                <input
-                  className="form-control mono"
-                  value={empCode}
-                  onChange={(e) => setEmpCode(e.target.value)}
-                  placeholder="EMP-101"
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <label>Subject</label>
-                <input
-                  className="form-control"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Hardware request or escalation"
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <label>Message</label>
-                <textarea
-                  className="form-control"
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Provide details for the administrator"
-                  required
-                />
-              </div>
+            {feedback && <div className="alert-banner is-success">{feedback}</div>}
 
-              {feedback && <div className="alert-banner is-success">{feedback}</div>}
-
-              <div className="modal-footer">
-                <button type="button" className="btn btn-secondary" onClick={() => setContactOpen(false)}>
-                  Cancel
-                </button>
-                <button type="submit" className="btn btn-primary">
-                  Send enquiry
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div className="modal-footer">
+              <button type="button" className="btn btn-secondary" onClick={() => setContactOpen(false)}>
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-primary">
+                Send enquiry
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
+
+      <Floating3DWidget user={user} />
     </div>
   );
 }
