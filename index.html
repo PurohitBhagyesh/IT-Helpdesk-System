@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helpdesk Sign In | IT Support Platform</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth-split">
+    <!-- Left Column: Product Overview & Live Triage Ledger Preview -->
+    <div class="auth-left">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <span>Helpdesk</span>
+      </div>
+
+      <div>
+        <div class="auth-hero-copy">
+          <h1>IT incident intake and rule-based triage for internal teams</h1>
+          <p>
+            Employees log hardware, network, software, and access issues in one place. Rule-based classification assigns category, priority, and initial troubleshooting steps before a technician claims the ticket.
+          </p>
+        </div>
+
+        <div class="preview-window" aria-label="Sample incident triage queue">
+          <div class="preview-bar">
+            <span>Triage Queue</span>
+            <span class="mono">3 active</span>
+          </div>
+          <div class="preview-rows">
+            <div class="preview-row">
+              <span class="code-chip">#101</span>
+              <span class="preview-row-title">Wi-Fi disconnects in Conference Room B</span>
+              <span class="meta-tag">NETWORK</span>
+              <span class="status-badge badge-open"><span class="status-dot"></span>Open</span>
+            </div>
+            <div class="preview-row">
+              <span class="code-chip">#102</span>
+              <span class="preview-row-title">Laptop screen remains black on startup</span>
+              <span class="meta-tag">HARDWARE</span>
+              <span class="status-badge badge-inprogress"><span class="status-dot"></span>In progress</span>
+            </div>
+            <div class="preview-row">
+              <span class="code-chip">#103</span>
+              <span class="preview-row-title">Forgot company intranet password</span>
+              <span class="meta-tag">ACCESS</span>
+              <span class="status-badge badge-resolved"><span class="status-dot"></span>Resolved</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size: 12px; color: var(--text-muted);">
+        AI-Based IT Support &amp; Helpdesk System
+      </div>
+    </div>
+
+    <!-- Right Column: Authentication & Enterprise Onboarding -->
+    <div class="auth-right">
+      <div class="auth-card">
+        <div class="segmented segmented-full" role="tablist" aria-label="Portal mode">
+          <button type="button" class="segmented-tab active" id="tab-workforce" onclick="switchMainPortal('workforce')">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Workforce
+          </button>
+          <button type="button" class="segmented-tab" id="tab-admin" onclick="switchMainPortal('admin')">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Administrator
+          </button>
+        </div>
+
+        <div id="auth-alert" class="alert-banner" role="alert"></div>
+
+        <!-- Mode 1: Workforce Sign In -->
+        <div id="panel-workforce">
+          <div class="auth-heading">
+            <h2>Workforce sign in</h2>
+            <p>Use the corporate credentials provisioned by your administrator</p>
+          </div>
+
+          <form id="workforce-login-form">
+            <div class="form-group">
+              <label for="wf-email">Corporate email</label>
+              <input type="email" id="wf-email" class="form-control" placeholder="name@company.com" required autocomplete="email">
+            </div>
+
+            <div class="form-group">
+              <div class="form-label-row">
+                <label for="wf-password">Password</label>
+                <a href="#" onclick="showAlert('Passwords are managed by your organization administrator.', false); return false;" style="font-size: 12px;">Forgot password</a>
+              </div>
+              <input type="password" id="wf-password" class="form-control" placeholder="Enter password" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" id="wf-login-btn" class="btn btn-primary btn-block">
+              Sign in
+            </button>
+          </form>
+
+          <div class="demo-section">
+            <div class="demo-label">Demo accounts</div>
+            <div class="demo-chips">
+              <button type="button" class="demo-chip" onclick="quickFillWorkforce('john.doe@company.com', 'employee123')">
+                John Doe (Employee)
+              </button>
+              <button type="button" class="demo-chip" onclick="quickFillWorkforce('alex.staff@helpdesk.com', 'staff123')">
+                Alex Support (IT Staff)
+              </button>
+              <button type="button" class="demo-chip" onclick="quickFillWorkforce('emily.davis@company.com', 'employee123')">
+                Emily Davis (Employee)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode 2: Administrator Sign In & Enterprise Registration -->
+        <div id="panel-admin" style="display: none;">
+          <div class="segmented segmented-full">
+            <button type="button" class="segmented-tab active" id="sub-btn-signin" onclick="switchAdminSubView('signin')">
+              Admin sign in
+            </button>
+            <button type="button" class="segmented-tab" id="sub-btn-create" onclick="switchAdminSubView('create')">
+              Register organization
+            </button>
+          </div>
+
+          <!-- Sub-view A: Admin Sign In -->
+          <div id="admin-subview-signin">
+            <div class="auth-heading">
+              <h2>Administrator sign in</h2>
+              <p>Access incident analytics, user provisioning, and the enquiry mailbox</p>
+            </div>
+
+            <form id="admin-login-form">
+              <div class="form-group">
+                <label for="adm-email">Administrator email</label>
+                <input type="email" id="adm-email" class="form-control" placeholder="admin@company.com" required autocomplete="username">
+              </div>
+
+              <div class="form-group">
+                <label for="adm-passkey">Password</label>
+                <input type="password" id="adm-passkey" class="form-control" placeholder="Enter password" required autocomplete="current-password">
+              </div>
+
+              <button type="submit" id="adm-login-btn" class="btn btn-primary btn-block">
+                Sign in to console
+              </button>
+            </form>
+
+            <div class="demo-section">
+              <div class="demo-label">Demo administrator</div>
+              <div class="demo-chips">
+                <button type="button" class="demo-chip" onclick="quickFillAdmin('admin@helpdesk.com', 'admin123')">
+                  System Admin (admin@helpdesk.com)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-view B: Register Enterprise Wizard -->
+          <div id="admin-subview-create" style="display: none;">
+            <div class="wizard-steps" aria-label="Registration steps">
+              <div class="wizard-step-node active" id="step-node-1">1</div>
+              <div class="wizard-step-node" id="step-node-2">2</div>
+              <div class="wizard-step-node" id="step-node-3">3</div>
+            </div>
+
+            <!-- Step 1: Enterprise Details -->
+            <div id="wizard-step-1">
+              <div class="auth-heading">
+                <h2>Register organization</h2>
+                <p>Create an organization profile and administrator account</p>
+              </div>
+
+              <form id="enterprise-step1-form">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="ent-admin-name">Admin name</label>
+                    <input type="text" id="ent-admin-name" class="form-control" placeholder="Sarah Connor" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="ent-admin-email">Admin email</label>
+                    <input type="email" id="ent-admin-email" class="form-control" placeholder="admin@acme.com" required>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="ent-company-name">Organization name</label>
+                  <input type="text" id="ent-company-name" class="form-control" placeholder="Acme Corporation" required>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="ent-company-location">Location</label>
+                    <input type="text" id="ent-company-location" class="form-control" placeholder="Vadodara, IN" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="ent-company-phone">Support phone</label>
+                    <input type="tel" id="ent-company-phone" class="form-control" placeholder="+91 98765 43210">
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="ent-company-details">Industry</label>
+                  <input type="text" id="ent-company-details" class="form-control" placeholder="Software &amp; IT Services">
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="ent-password">Password</label>
+                    <input type="password" id="ent-password" class="form-control" placeholder="Min 6 characters" required minlength="6">
+                  </div>
+                  <div class="form-group">
+                    <label for="ent-confirm-password">Confirm password</label>
+                    <input type="password" id="ent-confirm-password" class="form-control" placeholder="Repeat password" required minlength="6">
+                  </div>
+                </div>
+
+                <button type="submit" id="ent-step1-btn" class="btn btn-primary btn-block">
+                  Continue to verification
+                </button>
+              </form>
+            </div>
+
+            <!-- Step 2: Email Verification -->
+            <div id="wizard-step-2" style="display: none;">
+              <div class="auth-heading">
+                <h2>Verify email</h2>
+                <p>Enter the 6-digit verification code generated for your organization</p>
+              </div>
+
+              <div class="verification-preview">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+                  <span>Verification preview</span>
+                  <span style="color: var(--status-positive);">Generated</span>
+                </div>
+                <div style="font-size: 12px; color: var(--text-secondary);">
+                  To: <span class="mono" id="mail-preview-recipient" style="color: var(--text-primary);">admin@acme.com</span>
+                </div>
+                <div style="font-size: 12px; color: var(--text-muted);">
+                  Organization: <span id="mail-preview-company">Acme Corp</span>
+                </div>
+                <div class="verification-code-box" id="mail-preview-code">------</div>
+                <button type="button" class="btn btn-secondary btn-sm btn-block" onclick="autoFillVerificationCode()">
+                  Fill verification code
+                </button>
+              </div>
+
+              <form id="enterprise-step2-form">
+                <div class="form-group">
+                  <label for="ent-verify-code">6-digit code</label>
+                  <input type="text" id="ent-verify-code" class="form-control mono" placeholder="123456" maxlength="6" style="text-align: center; letter-spacing: 0.2em;" required>
+                </div>
+
+                <div style="display: flex; gap: 8px;">
+                  <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="goToWizardStep(1)">Back</button>
+                  <button type="submit" id="ent-step2-btn" class="btn btn-primary" style="flex: 2;">Verify and activate</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Step 3: Initial Team Setup -->
+            <div id="wizard-step-3" style="display: none;">
+              <div class="auth-heading">
+                <h2>Initial team setup</h2>
+                <p>Optionally provision your first employee and IT technician accounts</p>
+              </div>
+
+              <form id="enterprise-step3-form">
+                <div class="sub-panel">
+                  <div class="sub-panel-title">Employee account</div>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <input type="text" id="onb-emp-name" class="form-control" placeholder="Full name" value="John Doe">
+                    </div>
+                    <div class="form-group">
+                      <input type="email" id="onb-emp-email" class="form-control" placeholder="employee@company.com" value="john.doe@company.com">
+                    </div>
+                  </div>
+                  <div class="form-row-2">
+                    <input type="password" id="onb-emp-pass" class="form-control" placeholder="Password" value="employee123">
+                    <input type="text" id="onb-emp-dept" class="form-control" placeholder="Department" value="Finance">
+                  </div>
+                </div>
+
+                <div class="sub-panel">
+                  <div class="sub-panel-title">IT technician account</div>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <input type="text" id="onb-tech-name" class="form-control" placeholder="Full name" value="Alex Support">
+                    </div>
+                    <div class="form-group">
+                      <input type="email" id="onb-tech-email" class="form-control" placeholder="tech@company.com" value="alex.tech@company.com">
+                    </div>
+                  </div>
+                  <div class="form-row-2">
+                    <input type="password" id="onb-tech-pass" class="form-control" placeholder="Password" value="staff123">
+                    <input type="text" id="onb-tech-dept" class="form-control" placeholder="Department" value="IT Tier-1">
+                  </div>
+                </div>
+
+                <div class="stack-sm" style="margin-top: 16px;">
+                  <button type="submit" id="onb-finish-btn" class="btn btn-primary btn-block">
+                    Create team and open console
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-block" onclick="finishOnboardingAndLaunch()">
+                    Skip and open console
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="endpoint-footer">
+          <a href="javascript:void(0)" onclick="openEndpointConfigModal()" class="endpoint-link">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>API endpoint:</span>
+            <span id="current-endpoint-label" class="mono" style="color: var(--accent-text);">auto</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backend API Endpoint Modal -->
+  <div class="modal-overlay" id="endpoint-config-modal" role="dialog" aria-modal="true" aria-labelledby="endpoint-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="endpoint-modal-title">Backend API endpoint</h3>
+          <p>Point this static frontend to your Spring Boot server URL</p>
+        </div>
+        <button type="button" class="modal-close" onclick="closeEndpointConfigModal()" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label for="custom-api-endpoint">Spring Boot base URL</label>
+        <input type="url" id="custom-api-endpoint" class="form-control mono" placeholder="http://localhost:8080/api">
+        <span class="field-hint">Defaults to <span class="mono">http://localhost:8080/api</span> on localhost or <span class="mono">/api</span> when reverse-proxied</span>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="setEndpointPreset('http://localhost:8080/api')">Localhost (8080)</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="setEndpointPreset('/api')">Relative (/api)</button>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeEndpointConfigModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="saveCustomEndpoint()">Save endpoint</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let currentMainPortal = 'workforce';
+    let currentAdminSubView = 'signin';
+    let registeredEnterpriseData = null;
+
+    const authAlert = document.getElementById('auth-alert');
+
+    function hideAlert() {
+      if (authAlert) {
+        authAlert.className = 'alert-banner';
+        authAlert.textContent = '';
+      }
+    }
+
+    function showAlert(msg, isSuccess = false) {
+      if (!authAlert) return;
+      authAlert.textContent = msg;
+      authAlert.className = 'alert-banner is-visible ' + (isSuccess ? 'is-success' : 'is-error');
+    }
+
+    function updateEndpointLabel() {
+      const label = document.getElementById('current-endpoint-label');
+      const input = document.getElementById('custom-api-endpoint');
+      const current = API.getBaseUrl();
+      if (label) label.textContent = current;
+      if (input) input.value = localStorage.getItem('HELP_DESK_API_URL') || current;
+    }
+
+    function openEndpointConfigModal() {
+      updateEndpointLabel();
+      document.getElementById('endpoint-config-modal').classList.add('active');
+    }
+
+    function closeEndpointConfigModal() {
+      document.getElementById('endpoint-config-modal').classList.remove('active');
+    }
+
+    function setEndpointPreset(url) {
+      document.getElementById('custom-api-endpoint').value = url;
+    }
+
+    function saveCustomEndpoint() {
+      const url = document.getElementById('custom-api-endpoint').value.trim();
+      API.setApiBaseUrl(url);
+    }
+
+    document.addEventListener('DOMContentLoaded', updateEndpointLabel);
+
+    function switchMainPortal(portal) {
+      currentMainPortal = portal;
+      hideAlert();
+      const tabWorkforce = document.getElementById('tab-workforce');
+      const tabAdmin = document.getElementById('tab-admin');
+      const panelWorkforce = document.getElementById('panel-workforce');
+      const panelAdmin = document.getElementById('panel-admin');
+
+      if (portal === 'admin') {
+        tabWorkforce.classList.remove('active');
+        tabAdmin.classList.add('active');
+        panelWorkforce.style.display = 'none';
+        panelAdmin.style.display = 'block';
+      } else {
+        tabAdmin.classList.remove('active');
+        tabWorkforce.classList.add('active');
+        panelAdmin.style.display = 'none';
+        panelWorkforce.style.display = 'block';
+      }
+    }
+
+    function switchAdminSubView(subview) {
+      currentAdminSubView = subview;
+      hideAlert();
+      const btnSignin = document.getElementById('sub-btn-signin');
+      const btnCreate = document.getElementById('sub-btn-create');
+      const viewSignin = document.getElementById('admin-subview-signin');
+      const viewCreate = document.getElementById('admin-subview-create');
+
+      if (subview === 'create') {
+        btnSignin.classList.remove('active');
+        btnCreate.classList.add('active');
+        viewSignin.style.display = 'none';
+        viewCreate.style.display = 'block';
+        goToWizardStep(1);
+      } else {
+        btnCreate.classList.remove('active');
+        btnSignin.classList.add('active');
+        viewCreate.style.display = 'none';
+        viewSignin.style.display = 'block';
+      }
+    }
+
+    function goToWizardStep(step) {
+      document.getElementById('wizard-step-1').style.display = step === 1 ? 'block' : 'none';
+      document.getElementById('wizard-step-2').style.display = step === 2 ? 'block' : 'none';
+      document.getElementById('wizard-step-3').style.display = step === 3 ? 'block' : 'none';
+
+      const node1 = document.getElementById('step-node-1');
+      const node2 = document.getElementById('step-node-2');
+      const node3 = document.getElementById('step-node-3');
+
+      node1.className = 'wizard-step-node' + (step === 1 ? ' active' : ' completed');
+      node2.className = 'wizard-step-node' + (step === 2 ? ' active' : (step > 2 ? ' completed' : ''));
+      node3.className = 'wizard-step-node' + (step === 3 ? ' active' : '');
+    }
+
+    function quickFillWorkforce(email, password) {
+      document.getElementById('wf-email').value = email;
+      document.getElementById('wf-password').value = password;
+    }
+
+    function quickFillAdmin(email, password) {
+      document.getElementById('adm-email').value = email;
+      document.getElementById('adm-passkey').value = password;
+    }
+
+    function autoFillVerificationCode() {
+      if (registeredEnterpriseData && registeredEnterpriseData.verificationCode) {
+        document.getElementById('ent-verify-code').value = registeredEnterpriseData.verificationCode;
+      } else {
+        document.getElementById('ent-verify-code').value = '123456';
+      }
+    }
+
+    document.getElementById('workforce-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+      const email = document.getElementById('wf-email').value.trim();
+      const password = document.getElementById('wf-password').value;
+      const btn = document.getElementById('wf-login-btn');
+
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      const res = await API.login(email, password);
+      btn.disabled = false;
+      btn.textContent = 'Sign in';
+
+      if (res && res.success && res.user) {
+        Auth.setUser(res.user);
+        Auth.redirectByRole(res.user.role);
+      } else {
+        showAlert((res && res.message) || 'Invalid email or password.');
+      }
+    });
+
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+      const email = document.getElementById('adm-email').value.trim();
+      const password = document.getElementById('adm-passkey').value;
+      const btn = document.getElementById('adm-login-btn');
+
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      const res = await API.login(email, password);
+      btn.disabled = false;
+      btn.textContent = 'Sign in to console';
+
+      if (res && res.success && res.user) {
+        if (res.user.role !== 'ADMIN') {
+          showAlert('Access restricted to verified administrators.');
+          return;
+        }
+        Auth.setUser(res.user);
+        window.location.href = 'admin-dashboard.html';
+      } else {
+        showAlert((res && res.message) || 'Invalid administrator credentials.');
+      }
+    });
+
+    document.getElementById('enterprise-step1-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+
+      const adminName = document.getElementById('ent-admin-name').value.trim();
+      const adminEmail = document.getElementById('ent-admin-email').value.trim();
+      const companyName = document.getElementById('ent-company-name').value.trim();
+      const companyLocation = document.getElementById('ent-company-location').value.trim();
+      const companyPhone = document.getElementById('ent-company-phone').value.trim();
+      const companyDetails = document.getElementById('ent-company-details').value.trim();
+      const password = document.getElementById('ent-password').value;
+      const confirmPassword = document.getElementById('ent-confirm-password').value;
+      const btn = document.getElementById('ent-step1-btn');
+
+      if (password !== confirmPassword) {
+        showAlert('Passwords do not match.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Registering...';
+
+      const res = await API.registerEnterprise({
+        adminName,
+        adminEmail,
+        companyName,
+        companyLocation,
+        companyPhone,
+        companyDetails,
+        password,
+        confirmPassword
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Continue to verification';
+
+      if (res && res.success) {
+        registeredEnterpriseData = res;
+        document.getElementById('mail-preview-recipient').textContent = adminEmail;
+        document.getElementById('mail-preview-company').textContent = companyName;
+        document.getElementById('mail-preview-code').textContent = res.verificationCode || '839214';
+
+        const domain = adminEmail.split('@')[1] || 'company.com';
+        document.getElementById('onb-emp-email').value = `employee@${domain}`;
+        document.getElementById('onb-tech-email').value = `technician@${domain}`;
+
+        showAlert('Verification code generated for your organization.', true);
+        goToWizardStep(2);
+      } else {
+        showAlert((res && res.message) || 'Failed to register organization.');
+      }
+    });
+
+    document.getElementById('enterprise-step2-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+
+      const code = document.getElementById('ent-verify-code').value.trim();
+      const adminEmail = registeredEnterpriseData ? registeredEnterpriseData.adminEmail : document.getElementById('ent-admin-email').value.trim();
+      const btn = document.getElementById('ent-step2-btn');
+
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+
+      const res = await API.verifyEnterprise(adminEmail, code);
+      btn.disabled = false;
+      btn.textContent = 'Verify and activate';
+
+      if (res && res.success) {
+        if (res.user) {
+          Auth.setUser(res.user);
+        }
+        showAlert('Organization verified and activated.', true);
+        goToWizardStep(3);
+      } else {
+        showAlert((res && res.message) || 'Invalid verification code.');
+      }
+    });
+
+    document.getElementById('enterprise-step3-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+
+      const adminEmail = registeredEnterpriseData ? registeredEnterpriseData.adminEmail : (Auth.getUser() ? Auth.getUser().email : '');
+      const empName = document.getElementById('onb-emp-name').value.trim();
+      const empEmail = document.getElementById('onb-emp-email').value.trim();
+      const empPass = document.getElementById('onb-emp-pass').value;
+      const empDept = document.getElementById('onb-emp-dept').value.trim();
+
+      const techName = document.getElementById('onb-tech-name').value.trim();
+      const techEmail = document.getElementById('onb-tech-email').value.trim();
+      const techPass = document.getElementById('onb-tech-pass').value;
+      const techDept = document.getElementById('onb-tech-dept').value.trim();
+
+      const btn = document.getElementById('onb-finish-btn');
+      btn.disabled = true;
+      btn.textContent = 'Creating team...';
+
+      await API.provisionInitialTeam({
+        adminEmail,
+        employeeName: empName,
+        employeeEmail: empEmail,
+        employeePassword: empPass,
+        employeeDepartment: empDept,
+        technicianName: techName,
+        technicianEmail: techEmail,
+        technicianPassword: techPass,
+        technicianDepartment: techDept
+      });
+
+      finishOnboardingAndLaunch();
+    });
+
+    function finishOnboardingAndLaunch() {
+      showAlert('Opening administrator console...', true);
+      setTimeout(() => {
+        window.location.href = 'admin-dashboard.html';
+      }, 450);
+    }
+  </script>
+</body>
+</html>
