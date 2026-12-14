@@ -39,30 +39,74 @@ A minimal, full-stack **MERN** IT incident intake, automated triage, and ticket 
 | IT Technician | `alex.staff@helpdesk.com` | `staff123` |
 | Administrator | `admin@helpdesk.com` | `admin123` |
 
+These accounts and sample tickets are seeded when the backend database is empty. The frontend also provides them in its browser-local fallback. Use these public demo credentials only for local evaluation, not for a production deployment.
+
 ---
 
 ## Local Setup
 
-### 1. Backend (`http://localhost:5001`)
+### Prerequisites
+
+- Node.js 18 or newer and npm
+- MongoDB (optional; the backend can use its embedded local database instead)
+
+### 1. Start the backend
+
+In a terminal:
+
 ```bash
 cd backend
-npm install
-npm start
-```
-
-### 2. Frontend (`http://localhost:5173`)
-```bash
-cd frontend
-npm install
+npm ci
 npm run dev
 ```
+
+The API starts at `http://localhost:5001` and exposes a health check at `http://localhost:5001/api/health`. On startup it seeds demo users and sample tickets if the configured database is empty.
+
+To use a MongoDB instance, create `backend/.env` and set:
+
+```dotenv
+MONGO_URI=mongodb://127.0.0.1:27017/mern_helpdesk
+PORT=5001
+```
+
+`PORT` is optional and defaults to `5001`. If `MONGO_URI` is omitted, the backend first tries MongoDB on the default local port and then starts a persistent embedded database in `backend/localdb/`. A configured but unreachable `MONGO_URI` is treated as an error rather than silently switching databases.
+
+### 2. Start the frontend
+
+In a second terminal:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open `http://localhost:5173`. Vite proxies `/api` requests to the local backend, so no frontend environment file is required for local development. For a different API host, set `VITE_API_URL` to the API base URL, including `/api` (for example, `https://api.example.com/api`).
+
+### Using the app
+
+- Sign in through the Employee & IT Staff portal or the Admin portal with one of the demo accounts above.
+- Employees can submit and search incidents, view ticket details, and exchange messages with IT staff.
+- IT technicians can claim open incidents, re-route tickets, communicate with reporters, and record resolutions.
+- Administrators can review incident analytics, provision and manage accounts, and process the enquiry mailbox.
+- If the API is unavailable, the frontend falls back to browser-local data stored in IndexedDB and localStorage. This data is local to that browser and is not shared with the backend or other users.
+
+### Build the frontend
+
+```bash
+cd frontend
+npm run build
+npm run preview
+```
+
+The production bundle is written to `frontend/dist/`.
 
 ---
 
 ## Deployment Architecture
 
-- **Frontend (Vercel + Custom Domain):** Root Directory set to `frontend` (Vite preset, `npm run build`, output `dist`, SPA rewrite in `frontend/vercel.json`) with `VITE_API_URL` pointing to Render.
-- **Backend + Database (Render + MongoDB Atlas):** Defined in `render.yaml` (`rootDir: backend`, `npm start`) connected to MongoDB Atlas (`MONGO_URI`) and monitored via UptimeRobot (`/api/health`).
+- **Frontend (Vercel + Custom Domain):** Set the project root to `frontend`, use the Vite build command `npm run build`, and publish `dist`. The SPA rewrite is in `frontend/vercel.json`. Configure `VITE_API_URL` as the deployed API base URL ending in `/api`.
+- **Backend + Database (Render + MongoDB Atlas):** `render.yaml` configures the backend service with `rootDir: backend`, `npm install`, `npm start`, and `/api/health` as its health check. Set the secret `MONGO_URI` in Render to the MongoDB Atlas connection string; the backend intentionally stops if this configured database cannot be reached.
 
 ---
 
