@@ -146,6 +146,35 @@ export const api = {
     }
   },
 
+  async register(payload) {
+    try {
+      return await request('/auth/register', { method: 'POST', body: JSON.stringify(payload) });
+    } catch (err) {
+      if (err.message !== 'BACKEND_UNAVAILABLE' && !err.message.includes('Failed to fetch')) throw err;
+      const users = getSeedUsers();
+      const email = String(payload.email || '').toLowerCase().trim();
+      if (users.some(u => u.email.toLowerCase() === email)) {
+        throw new Error('An account with this email already exists.');
+      }
+      const role = ['EMPLOYEE', 'IT_STAFF', 'ADMIN'].includes(payload.role) ? payload.role : 'EMPLOYEE';
+      const prefix = role === 'ADMIN' ? 'ADM' : (role === 'IT_STAFF' ? 'TECH' : 'EMP');
+      const created = {
+        id: 'u' + Date.now(),
+        name: String(payload.name || '').trim(),
+        email,
+        password: payload.password,
+        role,
+        department: payload.department || (role === 'ADMIN' ? 'IT Operations' : 'General'),
+        companyName: payload.companyName || 'Acme Global Technologies',
+        employeeIdCode: `${prefix}-${Math.floor(100 + Math.random() * 900)}`
+      };
+      users.unshift(created);
+      localStorage.setItem('mern_demo_users', JSON.stringify(users));
+      const { password: _pw, ...safe } = created;
+      return { success: true, user: safe };
+    }
+  },
+
   async analyzeProblem(description) {
     try {
       return await request('/tickets/analyze', { method: 'POST', body: JSON.stringify({ description }) });
