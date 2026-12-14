@@ -288,7 +288,7 @@ export function LoginPage({ onLogin }) {
             <div className="auth-panel-enter" key={`${portal}-signin`}>
               <div style={{ marginBottom: 20 }}>
                 <h2 style={{ fontSize: 20, marginBottom: 4 }}>
-                  {portal === 'admin' ? 'Admin sign in' : 'Employee & IT Staff sign in'}
+                  {portal === 'admin' ? 'Admin sign in' : 'Sign in'}
                 </h2>
                 <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
                   {portal === 'admin'
@@ -442,7 +442,7 @@ export function LoginPage({ onLogin }) {
                       setRegCompany(e.target.value);
                       if (regErrors.company) setRegErrors((prev) => ({ ...prev, company: '' }));
                     }}
-                    placeholder="Acme Global Technologies"
+                    placeholder="Organization name"
                     aria-invalid={Boolean(regErrors.company)}
                   />
                   {regErrors.company && <div className="field-error" role="alert">{regErrors.company}</div>}

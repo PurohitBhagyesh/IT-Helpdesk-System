@@ -21,6 +21,10 @@
   --text-secondary: #b4b4bd;
   --text-muted: #7e7e88;
 
+  --accent-soft: rgba(59, 130, 246, 0.12);
+  --accent-border: rgba(59, 130, 246, 0.35);
+  --accent-text: #60a5fa;
+
   --surface-tint: rgba(255, 255, 255, 0.06);
   --surface-tint-strong: rgba(255, 255, 255, 0.11);
 
@@ -132,7 +136,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--border-strong);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -726,7 +730,7 @@ label {
 }
 
 .req-star {
-  color: var(--text-secondary);
+  color: #ef4444;
   margin-left: 3px;
   font-weight: 500;
 }
@@ -756,8 +760,8 @@ label {
 .form-control:focus,
 .form-select:focus {
   outline: none;
-  box-shadow: none;
-  border-color: var(--border-strong);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  border-color: var(--accent-border);
   background-color: #111114;
   color: var(--text-primary);
 }
@@ -1225,9 +1229,9 @@ textarea.form-control {
 }
 
 .demo-chip.is-selected {
-  color: var(--text-primary);
-  background-color: var(--bg-raised);
-  border-color: var(--border-strong);
+  color: var(--accent-text);
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
 }
 
 .demo-hint {
@@ -1263,7 +1267,7 @@ textarea.form-control {
   background: none;
   border: none;
   padding: 0;
-  color: var(--text-primary);
+  color: var(--accent-text);
   font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 600;
@@ -1323,9 +1327,9 @@ textarea.form-control {
 }
 
 .filter-pill.active {
-  background-color: var(--bg-raised);
-  border-color: var(--border-strong);
-  color: var(--text-primary);
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
 }
 
 .empty-state {
