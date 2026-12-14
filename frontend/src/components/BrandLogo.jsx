@@ -3,25 +3,14 @@ export function BrandLogo({ subtitle }) {
     <span className="brand-wrap">
       <span className="brand-mark" aria-hidden="true">
         <svg className="brand-svg" viewBox="0 0 24 24" fill="none">
-          <rect
-            x="3"
-            y="5"
-            width="18"
-            height="14"
-            rx="3"
+          <path
+            d="M6.25 3.25H17.75L20.75 6.25V17.75L17.75 20.75H6.25L3.25 17.75V6.25L6.25 3.25Z"
             stroke="currentColor"
-            strokeWidth="1.5"
+            strokeOpacity="0.28"
+            strokeWidth="1.25"
           />
-          <rect x="7" y="9.5" width="3" height="5" rx="0.75" fill="#fafafa" />
-          <line
-            x1="12.5"
-            y1="12"
-            x2="17"
-            y2="12"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
+          <rect x="7.1" y="7.75" width="2.2" height="8.5" rx="0.4" fill="currentColor" />
+          <path d="M10.9 7.75H16.9V9.9H15V16.25H12.8V9.9H10.9V7.75Z" fill="currentColor" />
         </svg>
       </span>
       <span className="brand-text">
