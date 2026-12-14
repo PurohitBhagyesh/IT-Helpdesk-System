@@ -153,6 +153,10 @@ export const api = {
       if (err.message !== 'BACKEND_UNAVAILABLE' && !err.message.includes('Failed to fetch')) throw err;
       const users = getSeedUsers();
       const email = String(payload.email || '').toLowerCase().trim();
+      const pw = String(payload.password || '');
+      if (pw.length < 8 || !/[A-Z]/.test(pw) || !/[a-z]/.test(pw)) {
+        throw new Error('Password must be at least 8 characters and include 1 uppercase and 1 lowercase letter.');
+      }
       if (users.some(u => u.email.toLowerCase() === email)) {
         throw new Error('An account with this email already exists.');
       }

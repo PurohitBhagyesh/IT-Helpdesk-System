@@ -3,38 +3,52 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { getHomePath } from '../components/Layout';
 
+const DEPARTMENTS = [
+  'IT Operations',
+  'Engineering',
+  'Network & Infrastructure',
+  'Security & Compliance',
+  'Finance & Operations',
+  'Human Resources'
+];
+
 export function LoginPage({ onLogin }) {
   const navigate = useNavigate();
 
   // Top portal mode: 'workforce' (Employee / IT Staff) or 'admin'
   const [portal, setPortal] = useState('workforce');
-  // Sub-mode (used on Administrator tab): 'signin' or 'signup'
-  const [adminSubMode, setAdminSubMode] = useState('signin');
+  // Toggle on Administrator tab: false = Admin sign in, true = Enroll your company
+  const [enrollingCompany, setEnrollingCompany] = useState(false);
 
   // Sign-in fields
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  // Admin sign-up fields
-  const [regName, setRegName] = useState('');
+  // Enroll company (Admin registration) fields
+  const [regUsername, setRegUsername] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
-  const [regDept, setRegDept] = useState('');
-  const [regCompany, setRegCompany] = useState('Acme Global Technologies');
+  const [regDept, setRegDept] = useState('IT Operations');
+  const [regCompany, setRegCompany] = useState('');
 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   function switchPortal(nextPortal) {
     setPortal(nextPortal);
-    setAdminSubMode('signin');
+    setEnrollingCompany(false);
     setEmail('');
     setPassword('');
     setError('');
   }
 
-  function switchAdminSubMode(nextMode) {
-    setAdminSubMode(nextMode);
+  function openEnrollCompany() {
+    setEnrollingCompany(true);
+    setError('');
+  }
+
+  function backToAdminSignIn() {
+    setEnrollingCompany(false);
     setError('');
   }
 
@@ -42,6 +56,19 @@ export function LoginPage({ onLogin }) {
     setEmail(demoEmail);
     setPassword(demoPass);
     setError('');
+  }
+
+  function validateStrongPassword(pw) {
+    if (pw.length < 8) {
+      return 'Password must be at least 8 characters long.';
+    }
+    if (!/[A-Z]/.test(pw)) {
+      return 'Password must include at least 1 uppercase letter.';
+    }
+    if (!/[a-z]/.test(pw)) {
+      return 'Password must include at least 1 lowercase letter.';
+    }
+    return '';
   }
 
   async function handleSignIn(e) {
@@ -64,29 +91,36 @@ export function LoginPage({ onLogin }) {
     }
   }
 
-  async function handleAdminSignUp(e) {
+  async function handleEnrollSubmit(e) {
     e.preventDefault();
     setError('');
+
+    const pwError = validateStrongPassword(regPassword);
+    if (pwError) {
+      setError(pwError);
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await api.register({
-        name: regName,
+        name: regUsername,
         email: regEmail,
         password: regPassword,
         role: 'ADMIN',
-        department: regDept || 'IT Operations',
-        companyName: regCompany || 'Acme Global Technologies'
+        department: regDept,
+        companyName: regCompany
       });
       onLogin(res.user);
       navigate(getHomePath(res.user.role));
     } catch (err) {
-      setError(err.message || 'Registration failed.');
+      setError(err.message || 'Company enrollment failed.');
     } finally {
       setLoading(false);
     }
   }
 
-  const showAdminSignUp = portal === 'admin' && adminSubMode === 'signup';
+  const showEnrollForm = portal === 'admin' && enrollingCompany;
 
   return (
     <div className="auth-split">
@@ -163,29 +197,9 @@ export function LoginPage({ onLogin }) {
             </button>
           </div>
 
-          {/* Sub Switcher shown only on Administrator tab */}
-          {portal === 'admin' && (
-            <div className="segmented segmented-full" role="tablist" aria-label="Administrator auth mode">
-              <button
-                type="button"
-                className={`segmented-tab ${adminSubMode === 'signin' ? 'active' : ''}`}
-                onClick={() => switchAdminSubMode('signin')}
-              >
-                Admin sign in
-              </button>
-              <button
-                type="button"
-                className={`segmented-tab ${adminSubMode === 'signup' ? 'active' : ''}`}
-                onClick={() => switchAdminSubMode('signup')}
-              >
-                Admin sign up
-              </button>
-            </div>
-          )}
-
           {error && <div className="alert-banner is-error">{error}</div>}
 
-          {!showAdminSignUp ? (
+          {!showEnrollForm ? (
             <div>
               <div style={{ marginBottom: 20 }}>
                 <h2 style={{ fontSize: 20, marginBottom: 4 }}>
@@ -230,6 +244,18 @@ export function LoginPage({ onLogin }) {
                 </button>
               </form>
 
+              {portal === 'admin' && (
+                <div style={{ marginTop: 12 }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-block"
+                    onClick={openEnrollCompany}
+                  >
+                    Enroll your company
+                  </button>
+                </div>
+              )}
+
               <div className="demo-section">
                 <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Demo accounts</div>
                 <div className="demo-chips">
@@ -253,22 +279,22 @@ export function LoginPage({ onLogin }) {
           ) : (
             <div>
               <div style={{ marginBottom: 20 }}>
-                <h2 style={{ fontSize: 20, marginBottom: 4 }}>Administrator sign up</h2>
+                <h2 style={{ fontSize: 20, marginBottom: 4 }}>Enroll your company</h2>
                 <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                  Register an organization administrator account
+                  Register your organization and administrator account
                 </p>
               </div>
 
-              <form onSubmit={handleAdminSignUp}>
+              <form onSubmit={handleEnrollSubmit}>
                 <div className="form-group">
-                  <label htmlFor="reg-name">Full name</label>
+                  <label htmlFor="reg-username">Username</label>
                   <input
-                    id="reg-name"
+                    id="reg-username"
                     type="text"
                     className="form-control"
-                    value={regName}
-                    onChange={(e) => setRegName(e.target.value)}
-                    placeholder="Bhagyesh Purohit"
+                    value={regUsername}
+                    onChange={(e) => setRegUsername(e.target.value)}
+                    placeholder="bhagyesh.admin"
                     required
                   />
                 </div>
@@ -301,14 +327,17 @@ export function LoginPage({ onLogin }) {
                   </div>
                   <div className="form-group">
                     <label htmlFor="reg-dept">Department</label>
-                    <input
+                    <select
                       id="reg-dept"
-                      type="text"
                       className="form-control"
                       value={regDept}
                       onChange={(e) => setRegDept(e.target.value)}
-                      placeholder="IT Operations"
-                    />
+                      required
+                    >
+                      {DEPARTMENTS.map((dept) => (
+                        <option key={dept} value={dept}>{dept}</option>
+                      ))}
+                    </select>
                   </div>
                 </div>
 
@@ -318,17 +347,25 @@ export function LoginPage({ onLogin }) {
                     id="reg-password"
                     type="password"
                     className="form-control"
-                    minLength={6}
+                    minLength={8}
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
-                    placeholder="Min 6 characters"
+                    placeholder="Min 8 chars, 1 uppercase, 1 lowercase"
                     required
                   />
+                  <span style={{ display: 'block', marginTop: 6, fontSize: 12, color: 'var(--text-muted)' }}>
+                    Minimum 8 characters with at least 1 uppercase and 1 lowercase letter
+                  </span>
                 </div>
 
-                <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
-                  {loading ? 'Creating account...' : 'Create admin account'}
-                </button>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
+                    {loading ? 'Enrolling company...' : 'Enroll company'}
+                  </button>
+                  <button type="button" className="btn btn-ghost btn-block" onClick={backToAdminSignIn}>
+                    Back to admin sign in
+                  </button>
+                </div>
               </form>
             </div>
           )}

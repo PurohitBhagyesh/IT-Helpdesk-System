@@ -34,10 +34,10 @@ router.post('/register', async (req, res) => {
     const department = String(req.body.department || (role === 'ADMIN' ? 'IT Operations' : 'General')).trim();
     const companyName = String(req.body.companyName || 'Acme Global Technologies').trim();
 
-    if (!name || !email || password.length < 6) {
+    if (!name || !email || password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password)) {
       return res.status(400).json({
         success: false,
-        message: 'Name, email, and a password of at least 6 characters are required.'
+        message: 'Username, email, and a password with 8+ characters, 1 uppercase, and 1 lowercase letter are required.'
       });
     }
 
