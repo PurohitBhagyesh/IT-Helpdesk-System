@@ -26,7 +26,7 @@ A minimal, full-stack **MERN** IT incident intake, automated triage, and ticket 
 - **Employee Incident Desk:** Submit hardware, software, network, or access tickets with search and status filters; rule-based keyword triage assigns category, priority, and initial troubleshooting steps automatically.
 - **IT Technician Support Queue:** Filter incoming and assigned queues by priority or keyword, claim open tickets (`IN_PROGRESS`), re-route with logged system reasons, collaborate in the ticket thread, and close with final resolution notes (`RESOLVED`).
 - **Ticket Lifecycle & Activity Timeline:** Track every incident across a 3-stage lifecycle (`Open` → `In progress` → `Resolved`) with chronological activity events and direct messaging.
-- **Administrator Console:** Monitor KPI cards alongside interactive monochrome **SVG Pie Charts** for **Incidents by category** and **Priority breakdown**, filter the organization ticket ledger, provision/edit/delete user accounts, and resolve incoming **Contact administrator** mailbox enquiries.
+- **Administrator Console & Mailbox:** Monitor KPI cards alongside interactive monochrome **SVG Pie Charts** for **Incidents by category** and **Priority breakdown**, filter the organization ticket ledger, provision/edit/delete user accounts, and view/resolve incoming **Contact administrator** mailbox enquiries (auto-refreshes on tab switch).
 - **Persistent LocalDB Fallback:** Stores users, tickets, messages, and enquiries in browser **IndexedDB** (`it_helpdesk_localdb`, mirrored to `localStorage`) when offline, and persists embedded MongoDB data to `backend/localdb/` on local server runs.
 
 ---

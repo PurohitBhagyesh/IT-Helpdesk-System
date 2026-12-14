@@ -25,6 +25,10 @@ export function Layout({ user, onLogout }) {
     e.preventDefault();
     setEnquiryError('');
     setFeedback('');
+    if (!subject.trim() || !message.trim()) {
+      setEnquiryError('Subject and message are required.');
+      return;
+    }
     setSending(true);
     try {
       await api.createEnquiry({
@@ -65,6 +69,8 @@ export function Layout({ user, onLogout }) {
                 className="btn btn-secondary btn-sm"
                 onClick={() => {
                   setEmpCode(user.employeeIdCode || '');
+                  setEnquiryError('');
+                  setFeedback('');
                   setContactOpen(true);
                 }}
               >

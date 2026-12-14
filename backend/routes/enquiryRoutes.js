@@ -23,7 +23,7 @@ router.post('/', async (req, res) => {
     const enquiry = await Enquiry.create({
       senderId: mongoose.Types.ObjectId.isValid(senderId) ? senderId : undefined,
       senderName: senderName || 'User',
-      senderEmail: senderEmail || '',
+      senderEmail: senderEmail || 'unknown@company.com',
       senderRole: senderRole || 'EMPLOYEE',
       employeeIdCode: employeeIdCode || '',
       subject: String(subject).trim(),
