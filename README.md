@@ -3,7 +3,10 @@
 A minimal, full-stack **MERN** IT incident intake, automated triage, and ticket management platform built with **HTML5**, **CSS3**, **Bootstrap 5**, **JavaScript**, **React.js**, **Node.js**, **Express.js**, and **MongoDB**.
 
 - **Live App:** https://ithelpdesksystem.devs.surf/
-- **API Health:** https://it-helpdesk-api.onrender.com/api/health
+- **API:** https://it-helpdesk-api-455v.onrender.com
+- **API Health:** https://it-helpdesk-api-455v.onrender.com/api/health
+
+> The API runs on Render's free plan, so the first request after a period of inactivity can take up to a minute while the service wakes up.
 
 ---
 
@@ -40,7 +43,9 @@ A minimal, full-stack **MERN** IT incident intake, automated triage, and ticket 
 | IT Technician | `alex.staff@helpdesk.com` | `staff123` |
 | Administrator | `admin@helpdesk.com` | `admin123` |
 
-These accounts and sample tickets are seeded when the backend database is empty. The frontend also provides them in its browser-local fallback. Use these public demo credentials only for local evaluation, not for a production deployment.
+These accounts and sample tickets are seeded when the backend database is empty. The frontend also provides them in its browser-local fallback.
+
+> **Security note:** These are public demo credentials. Use them only for local evaluation or demos. Before real people use a deployment, remove or change the demo accounts and hide the demo account buttons on the login page.
 
 ---
 
@@ -90,7 +95,7 @@ Open `http://localhost:5173`. Vite proxies `/api` requests to the local backend,
 - Employees can submit and search incidents, view ticket details, and exchange messages with IT staff.
 - IT technicians can claim open incidents, re-route tickets, communicate with reporters, and record resolutions.
 - Administrators can review incident analytics, provision and manage accounts, and process the enquiry mailbox.
-- The header’s three-line account menu is positioned at the right edge on all screen sizes; Employees and IT Technicians can use it to contact the administrator.
+- The header's three-line account menu is positioned at the right edge on all screen sizes; Employees and IT Technicians can use it to contact the administrator.
 - If the API is unavailable, the frontend falls back to browser-local data stored in IndexedDB and localStorage. This data is local to that browser and is not shared with the backend or other users.
 
 ### Build the frontend
@@ -105,10 +110,62 @@ The production bundle is written to `frontend/dist/`.
 
 ---
 
+## API Overview
+
+| Route | Purpose |
+| :--- | :--- |
+| `GET /` | Simple "API is running" message |
+| `GET /api/health` | Health check (status, uptime, timestamp) |
+| `/api/auth` | Sign in and company enrollment |
+| `/api/tickets` | Create, list, update, and message on tickets |
+| `/api/users` | User accounts |
+| `/api/enquiries` | Contact administrator enquiries |
+| `/api/admin` | Admin dashboard statistics and management |
+
+Unknown routes return a JSON `404` (`Route not found: METHOD /path`).
+
+---
+
+## Environment Variables
+
+### Backend (Render or `backend/.env`)
+
+| Variable | Required | Description |
+| :--- | :--- | :--- |
+| `MONGO_URI` | **Yes, in production** | MongoDB Atlas connection string. Without it the backend falls back to a temporary local database, and **data is lost on every Render restart or redeploy**. |
+| `PORT` | No | Defaults to `5001` locally. Render sets this automatically (`10000`). |
+| `FRONTEND_URL` | No | Extra origin allowed by CORS, for example a Vercel preview URL. |
+
+The backend already allows `https://ithelpdesksystem.devs.surf`, `http://localhost:5173`, and `http://localhost:3000` by default. To allow another origin, either set `FRONTEND_URL` or add it to `allowedOrigins` in `backend/server.js`.
+
+### Frontend (Vercel or `frontend/.env`)
+
+| Variable | Required | Description |
+| :--- | :--- | :--- |
+| `VITE_API_URL` | **Yes, in production** | API base URL **including `/api`**, for example `https://it-helpdesk-api-455v.onrender.com/api`. |
+
+Environment variables are read at build time, so **redeploy the frontend after changing `VITE_API_URL`**.
+
+---
+
 ## Deployment Architecture
 
 - **Frontend (Vercel + Custom Domain):** Set the project root to `frontend`, use the Vite build command `npm run build`, and publish `dist`. The SPA rewrite is in `frontend/vercel.json`. Configure `VITE_API_URL` as the deployed API base URL ending in `/api`.
-- **Backend + Database (Render + MongoDB Atlas):** `render.yaml` configures the backend service with `rootDir: backend`, `npm install`, `npm start`, and `/api/health` as its health check. Set the secret `MONGO_URI` in Render to the MongoDB Atlas connection string; the backend intentionally stops if this configured database cannot be reached.
+- **Backend (Render):** `render.yaml` configures the backend service with `rootDir: backend`, `npm install`, `npm start`, and `/api/health` as its health check. The server binds to `0.0.0.0` on the port Render provides and shuts down gracefully on `SIGTERM` during redeploys.
+- **Database (MongoDB Atlas):** Create a free cluster, allow network access from Render (for example `0.0.0.0/0`), and set the secret `MONGO_URI` in Render. The backend intentionally stops if this configured database cannot be reached.
+- **Keeping the free API awake (optional):** Add an uptime monitor (for example UptimeRobot) that requests `https://it-helpdesk-api-455v.onrender.com/api/health` every 5 to 10 minutes.
+
+---
+
+## Troubleshooting
+
+| Symptom | Likely cause and fix |
+| :--- | :--- |
+| Login page shows **"Load failed"** | The frontend cannot reach the API. Check `VITE_API_URL` points to the correct Render URL, redeploy the frontend, and allow up to a minute if the API is waking up. |
+| **"Route not found: POST /auth/login"** | `VITE_API_URL` is missing `/api`. It must end in `/api`. |
+| Tickets or users disappear after a restart | `MONGO_URI` is not set on Render, so the temporary local database is being used. Set it to your Atlas connection string and redeploy. |
+| Browser console shows a **CORS** error | The frontend origin is not allowed. Add it to `allowedOrigins` in `backend/server.js` or set `FRONTEND_URL` in Render. |
+| First request is very slow | The free Render service was asleep. Use an uptime monitor as described above. |
 
 ---
 
