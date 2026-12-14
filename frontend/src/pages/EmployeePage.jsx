@@ -8,11 +8,6 @@ export function EmployeePage({ user }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [contactInfo, setContactInfo] = useState('');
-  const [analysis, setAnalysis] = useState({
-    category: 'Ready',
-    priority: 'LOW',
-    suggestedSolution: 'Type a problem description to inspect automated classification and troubleshooting steps.'
-  });
   const [alert, setAlert] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -24,25 +19,6 @@ export function EmployeePage({ user }) {
   useEffect(() => {
     loadTickets();
   }, [user.id]);
-
-  useEffect(() => {
-    const text = description.trim();
-    if (text.length < 5) {
-      setAnalysis({
-        category: 'Ready',
-        priority: 'LOW',
-        suggestedSolution: 'Type a problem description to inspect automated classification and troubleshooting steps.'
-      });
-      return;
-    }
-    const timer = setTimeout(async () => {
-      try {
-        const res = await api.analyzeProblem(text);
-        setAnalysis(res);
-      } catch (_err) {}
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [description]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -58,7 +34,7 @@ export function EmployeePage({ user }) {
       setTitle('');
       setDescription('');
       setContactInfo('');
-      setAlert(`Ticket #${created.ticketNumber} submitted and added to the triage queue.`);
+      setAlert(`Ticket #${created.ticketNumber} submitted and added to the support queue.`);
       await loadTickets();
     } finally {
       setSubmitting(false);
@@ -76,7 +52,7 @@ export function EmployeePage({ user }) {
         <div>
           <div className="page-meta">{user.companyName}</div>
           <h2>Incident Desk</h2>
-          <p className="page-subtitle">Submit IT problems for rule-based triage and track assigned technicians.</p>
+          <p className="page-subtitle">Submit IT support requests and track assigned technicians in real time.</p>
         </div>
       </div>
 
@@ -113,30 +89,42 @@ export function EmployeePage({ user }) {
         </div>
       </div>
 
-      <div className="row g-4 mb-4 align-items-start">
-        <div className="col-12 col-lg-7">
-          <div className="card">
-          <div className="card-header">
-            <div>
-              <h3>Report an incident</h3>
-              <p className="card-subtitle">Describe the issue to classify category and priority</p>
-            </div>
+      <div className="card mb-4">
+        <div className="card-header">
+          <div>
+            <h3>Report an incident</h3>
+            <p className="card-subtitle">Provide issue details so the helpdesk team can route and resolve it</p>
           </div>
+        </div>
 
-          <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label htmlFor="ticket-title">Issue summary</label>
-              <input
-                id="ticket-title"
-                className="form-control"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Wi-Fi dropping in Room 2B"
-                required
-              />
+        <form onSubmit={handleSubmit}>
+          <div className="ticket-form-grid">
+            <div className="ticket-form-col">
+              <div className="form-group">
+                <label htmlFor="ticket-title">Issue summary</label>
+                <input
+                  id="ticket-title"
+                  className="form-control"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Wi-Fi dropping in Room 2B"
+                  required
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label htmlFor="ticket-contact">Contact phone or desk location</label>
+                <input
+                  id="ticket-contact"
+                  className="form-control"
+                  value={contactInfo}
+                  onChange={(e) => setContactInfo(e.target.value)}
+                  placeholder="Ext. 402 / Desk 304"
+                />
+              </div>
             </div>
 
-            <div className="form-group">
+            <div className="ticket-form-col">
               <label htmlFor="ticket-desc">Description</label>
               <textarea
                 id="ticket-desc"
@@ -147,46 +135,17 @@ export function EmployeePage({ user }) {
                 required
               />
             </div>
+          </div>
 
-            <div className="form-group">
-              <label htmlFor="ticket-contact">Contact phone or desk location</label>
-              <input
-                id="ticket-contact"
-                className="form-control"
-                value={contactInfo}
-                onChange={(e) => setContactInfo(e.target.value)}
-                placeholder="Ext. 402 / Desk 304"
-              />
-            </div>
-
-            <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+          <div className="form-actions-bar">
+            <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
+              Submitted tickets are saved directly to the organization queue.
+            </span>
+            <button type="submit" className="btn btn-primary" disabled={submitting}>
               {submitting ? 'Submitting...' : 'Submit support ticket'}
             </button>
-          </form>
           </div>
-        </div>
-
-        <div className="col-12 col-lg-5">
-          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div className="card-header" style={{ marginBottom: 0 }}>
-              <div>
-                <h3>Live triage preview</h3>
-                <p className="card-subtitle">Rule-based keyword classification</p>
-              </div>
-              <span className="status-badge badge-open"><span className="status-dot" />Ready</span>
-            </div>
-
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <span className="meta-tag">Category: {analysis.category}</span>
-              <PriorityBadge priority={analysis.category === 'Ready' ? 'Auto' : analysis.priority} />
-            </div>
-
-            <div>
-              <label>Suggested troubleshooting</label>
-              <div className="triage-output">{analysis.suggestedSolution}</div>
-            </div>
-          </div>
-        </div>
+        </form>
       </div>
 
       <div className="card card-flush">
@@ -195,6 +154,7 @@ export function EmployeePage({ user }) {
             <h3>My incident history</h3>
             <p className="card-subtitle">Submitted tickets stored in MongoDB</p>
           </div>
+          <span className="meta-tag">{tickets.length} tickets</span>
         </div>
 
         <div className="table-responsive">

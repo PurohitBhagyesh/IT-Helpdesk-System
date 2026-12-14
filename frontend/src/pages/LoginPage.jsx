@@ -179,6 +179,11 @@ export function LoginPage({ onLogin }) {
       </div>
 
       <div className="auth-right">
+        <div className="auth-mobile-brand">
+          <div className="brand">
+            <BrandLogo />
+          </div>
+        </div>
         <div className="auth-card">
           <div className="segmented segmented-full" role="tablist" aria-label="Portal role">
             <button

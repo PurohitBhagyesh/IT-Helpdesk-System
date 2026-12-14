@@ -53,7 +53,10 @@ export function TicketDetailsPage({ user }) {
   return (
     <div>
       <div style={{ marginBottom: 16 }}>
-        <Link to={getHomePath(user.role)} style={{ fontSize: 13 }}>
+        <Link to={getHomePath(user.role)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+          <svg className="icon" viewBox="0 0 24 24">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
           Back to workspace
         </Link>
       </div>
@@ -88,7 +91,7 @@ export function TicketDetailsPage({ user }) {
             <div className="card-header" style={{ marginBottom: 0 }}>
               <div>
                 <h3>Automated triage analysis</h3>
-                <p className="card-subtitle">Rule-based category and initial steps</p>
+                <p className="card-subtitle">Automated category and initial troubleshooting steps</p>
               </div>
               <span className="meta-tag">{ticket.category}</span>
             </div>

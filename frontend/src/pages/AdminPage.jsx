@@ -1,34 +1,34 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { PieChart } from '../components/PieChart';
 import { PriorityBadge, StatusBadge } from '../components/StatusBadge';
 
-function DistributionBars({ data, total }) {
-  const entries = Object.entries(data || {});
-  const maxVal = Math.max(...entries.map(([, count]) => count), 0);
+const CATEGORY_COLORS = {
+  NETWORK: '#3b82f6',
+  HARDWARE: '#4cc38a',
+  SOFTWARE: '#eab308',
+  ACCESS: '#a855f7'
+};
 
-  return (
-    <div className="bar-list">
-      {entries.map(([label, count]) => {
-        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-        const isLead = maxVal > 0 && count === maxVal;
-        return (
-          <div key={label}>
-            <div className="bar-header">
-              <span>{label}</span>
-              <span className="mono" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                {count} ({pct}%)
-              </span>
-            </div>
-            <div className="bar-track">
-              <div className={`bar-fill ${isLead ? 'is-lead' : ''}`} style={{ width: `${pct}%` }} />
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+const CATEGORY_LABELS = {
+  NETWORK: 'Network',
+  HARDWARE: 'Hardware',
+  SOFTWARE: 'Software',
+  ACCESS: 'Access'
+};
+
+const PRIORITY_COLORS = {
+  HIGH: '#e5484d',
+  MEDIUM: '#eab308',
+  LOW: '#4cc38a'
+};
+
+const PRIORITY_LABELS = {
+  HIGH: 'High',
+  MEDIUM: 'Medium',
+  LOW: 'Low'
+};
 
 export function AdminPage({ user }) {
   const [tab, setTab] = useState('analytics');
@@ -140,67 +140,58 @@ export function AdminPage({ user }) {
 
       {tab === 'analytics' && (
         <div>
-          <div className="row g-3 mb-4">
-            <div className="col-6 col-lg">
-              <div className="stat-card h-100">
-                <div className="stat-label">Total incidents</div>
-                <div className="stat-value">{stats.total}</div>
-                <div className="stat-note">Stored in MongoDB</div>
-              </div>
+          <div className="kpi-grid-5">
+            <div className="stat-card">
+              <div className="stat-label">Total incidents</div>
+              <div className="stat-value">{stats.total}</div>
+              <div className="stat-note">Stored in MongoDB</div>
             </div>
-            <div className="col-6 col-lg">
-              <div className="stat-card h-100">
-                <div className="stat-label">Open</div>
-                <div className="stat-value is-accent">{stats.open}</div>
-                <div className="stat-note">Awaiting triage</div>
-              </div>
+            <div className="stat-card">
+              <div className="stat-label">Open</div>
+              <div className="stat-value is-accent">{stats.open}</div>
+              <div className="stat-note">Awaiting triage</div>
             </div>
-            <div className="col-6 col-lg">
-              <div className="stat-card h-100">
-                <div className="stat-label">In progress</div>
-                <div className="stat-value">{stats.inProgress}</div>
-                <div className="stat-note">Active with IT staff</div>
-              </div>
+            <div className="stat-card">
+              <div className="stat-label">In progress</div>
+              <div className="stat-value">{stats.inProgress}</div>
+              <div className="stat-note">Active with IT staff</div>
             </div>
-            <div className="col-6 col-lg">
-              <div className="stat-card h-100">
-                <div className="stat-label">Resolved</div>
-                <div className="stat-value">{stats.resolved}</div>
-                <div className="stat-note">Completed</div>
-              </div>
+            <div className="stat-card">
+              <div className="stat-label">Resolved</div>
+              <div className="stat-value">{stats.resolved}</div>
+              <div className="stat-note">Completed</div>
             </div>
-            <div className="col-12 col-lg">
-              <div className="stat-card h-100">
-                <div className="stat-label">Resolution rate</div>
-                <div className="stat-value">{rate}%</div>
-                <div className="stat-note">Resolved of total</div>
-              </div>
+            <div className="stat-card">
+              <div className="stat-label">Resolution rate</div>
+              <div className="stat-value">{rate}%</div>
+              <div className="stat-note">Resolved of total</div>
             </div>
           </div>
 
           <div className="row g-4 mb-4">
-            <div className="col-12 col-lg-8">
+            <div className="col-12 col-lg-6">
               <div className="card h-100">
                 <div className="card-header">
                   <div>
                     <h3>Incidents by category</h3>
-                    <p className="card-subtitle">Automated classification breakdown</p>
+                    <p className="card-subtitle">Share across support domains</p>
                   </div>
-                  <span className="meta-tag">Classification</span>
+                  <span className="meta-tag">Pie chart</span>
                 </div>
-                <DistributionBars data={stats.categories} total={stats.total} />
+                <PieChart data={stats.categories} colors={CATEGORY_COLORS} labels={CATEGORY_LABELS} />
               </div>
             </div>
 
-            <div className="col-12 col-lg-4">
+            <div className="col-12 col-lg-6">
               <div className="card h-100">
                 <div className="card-header">
                   <div>
                     <h3>Priority breakdown</h3>
                     <p className="card-subtitle">Share across severity levels</p>
                   </div>
+                  <span className="meta-tag">Pie chart</span>
                 </div>
-                <DistributionBars data={stats.priorities} total={stats.total} />
+                <PieChart data={stats.priorities} colors={PRIORITY_COLORS} labels={PRIORITY_LABELS} />
               </div>
             </div>
           </div>

@@ -1,9 +1,9 @@
-# AI-Based IT Support & Helpdesk System
+# IT Helpdesk — AI-Based IT Support & Helpdesk System
 
-A minimal, full-stack **MERN** IT incident intake, rule-based triage, and ticket management platform built with **HTML5**, **CSS3**, **Bootstrap 5**, **JavaScript**, **React.js**, **Node.js**, **Express.js**, and **MongoDB**.
+A minimal, full-stack **MERN** IT incident intake, automated triage, and ticket management platform built with **HTML5**, **CSS3**, **Bootstrap 5**, **JavaScript**, **React.js**, **Node.js**, **Express.js**, and **MongoDB**.
 
-Live Frontend: https://aiithelpdesksystem.devs.surf/  
-Backend API: https://ai-it-helpdesk-api.onrender.com/api/health
+- **Live App:** https://aiithelpdesksystem.devs.surf/
+- **API Health:** https://ai-it-helpdesk-api.onrender.com/api/health
 
 ---
 
@@ -11,17 +11,20 @@ Backend API: https://ai-it-helpdesk-api.onrender.com/api/health
 
 | Layer | Technologies | Role |
 | :--- | :--- | :--- |
-| **Frontend** | HTML5, CSS3, Bootstrap 5, JavaScript, React 18, React Router | Master Page layout (`Layout.jsx`), responsive grid, role-based dashboards |
-| **Backend** | Node.js, Express.js | REST APIs for auth, ticket lifecycle, lexical triage, users, enquiries, stats |
-| **Database** | MongoDB, Mongoose ODM | `User`, `Ticket`, and `Enquiry` schemas (`MONGO_URI` or embedded `MongoMemoryServer`) |
+| **Frontend** | HTML5, CSS3, Bootstrap 5, JavaScript, React 18, React Router | Master Page layout (`Layout.jsx`), responsive grids, role-based portals, SVG pie charts |
+| **Backend** | Node.js, Express.js | REST APIs for auth, tickets, automated triage, users, enquiries, analytics stats |
+| **Database** | MongoDB, Mongoose ODM | `User`, `Ticket`, and `Enquiry` collections (`MONGO_URI` or embedded `MongoMemoryServer`) |
 
 ---
 
 ## Core Features
 
-- **Employee Workspace:** Submit IT issues with live rule-based classification (`NETWORK`, `HARDWARE`, `SOFTWARE`, `ACCESS`), priority scoring, and troubleshooting steps.
-- **IT Technician Queue:** Claim unassigned tickets (`IN_PROGRESS`), re-route back to the queue with a logged note, reply in the ticket thread, and close with resolution notes (`RESOLVED`).
-- **Administrator Console:** Monitor ticket statistics and category/priority distribution, manage users (`EMPLOYEE`, `IT_STAFF`, `ADMIN`), and resolve incoming enquiries.
+- **Dual Portal Authentication & Company Enrollment:**
+  - **Workforce Portal:** Dedicated sign-in for Employees and IT Technicians.
+  - **Administrator Portal:** Dedicated admin sign-in plus **Enroll your company** onboarding with username, organization name, department selector, and password strength validation (minimum 8 characters, at least 1 uppercase and 1 lowercase letter).
+- **Employee Incident Desk:** Report IT issues cleanly with summary, desk/contact info, and description; backend triage assigns category (`NETWORK`, `HARDWARE`, `SOFTWARE`, `ACCESS`) and priority, and employees track live status and replies.
+- **IT Technician Support Queue:** Claim unassigned tickets (`IN_PROGRESS`), decline or re-route back to the queue with a logged system reason, collaborate in the ticket thread, and close with final resolution notes (`RESOLVED`).
+- **Administrator Console:** Monitor KPI cards alongside interactive **SVG Pie Charts** for **Incidents by category** and **Priority breakdown**, inspect the organization ticket ledger, provision/edit/delete user accounts, and resolve incoming mailbox enquiries.
 
 ---
 
@@ -53,10 +56,10 @@ npm run dev
 
 ---
 
-## Deployment (Render + MongoDB Atlas + Vercel)
+## Deployment Architecture
 
-- **Backend + Database (Render + MongoDB Atlas):** Configured in `render.yaml` (`rootDir: backend`, `npm start`). Set `MONGO_URI` to your MongoDB Atlas connection string.
-- **Frontend (Vercel):** Set **Root Directory** to `frontend` (Vite preset, `npm run build`, output `dist`, SPA rewrite in `frontend/vercel.json`) and set `VITE_API_URL` to `https://<your-render-service>.onrender.com/api`.
+- **Frontend (Vercel + Custom Domain):** Root Directory set to `frontend` (Vite preset, `npm run build`, output `dist`, SPA rewrite in `frontend/vercel.json`) with `VITE_API_URL` pointing to Render.
+- **Backend + Database (Render + MongoDB Atlas):** Defined in `render.yaml` (`rootDir: backend`, `npm start`) connected to MongoDB Atlas (`MONGO_URI`) and monitored via UptimeRobot (`/api/health`).
 
 ---
 
@@ -68,15 +71,15 @@ ai-it-helpdesk-system/
 │   ├── config/          MongoDB connection & initial seed data
 │   ├── models/          Mongoose schemas (User, Ticket, Enquiry)
 │   ├── routes/          Express REST API routers
-│   ├── utils/           Lexical AI classifier & SHA-256 hashing
+│   ├── utils/           Automated ticket classifier & SHA-256 hashing
 │   ├── package.json
 │   └── server.js
 ├── frontend/
 │   ├── src/
-│   │   ├── components/  Master Page layout & status badges
-│   │   ├── pages/       Login, Employee, Staff, Admin, Ticket Details
-│   │   ├── api.js       REST client with demo fallback
-│   │   └── index.css    Dark Graphite theme over Bootstrap 5
+│   │   ├── components/  Layout, BrandLogo, PieChart, StatusBadge
+│   │   ├── pages/       LoginPage, EmployeePage, StaffPage, AdminPage, TicketDetailsPage
+│   │   ├── api.js       REST client with local fallback
+│   │   └── index.css    Dark Graphite theme (Plus Jakarta Sans, Space Grotesk, IBM Plex Mono)
 │   ├── index.html
 │   ├── package.json
 │   ├── vercel.json

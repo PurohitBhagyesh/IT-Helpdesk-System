@@ -84,7 +84,7 @@ export function Layout({ user, onLogout }) {
         </div>
       </nav>
 
-      <main className="container-xl app-shell px-4">
+      <main className="app-shell">
         <div className="page-enter" key={location.pathname}>
           <Outlet />
         </div>
