@@ -16,7 +16,7 @@ const DEPARTMENTS = [
 export function LoginPage({ onLogin }) {
   const navigate = useNavigate();
 
-  const [portal, setPortal] = useState('workforce');
+  const [portal, setPortal] = useState('employees');
   const [enrollingCompany, setEnrollingCompany] = useState(false);
 
   const [email, setEmail] = useState('');
@@ -188,10 +188,10 @@ export function LoginPage({ onLogin }) {
           <div className="segmented segmented-full" role="tablist" aria-label="Portal role">
             <button
               type="button"
-              className={`segmented-tab ${portal === 'workforce' ? 'active' : ''}`}
-              onClick={() => switchPortal('workforce')}
+              className={`segmented-tab ${portal === 'employees' ? 'active' : ''}`}
+              onClick={() => switchPortal('employees')}
             >
-              Workforce
+              Employees
             </button>
             <button
               type="button"
@@ -208,7 +208,7 @@ export function LoginPage({ onLogin }) {
             <div className="auth-panel-enter" key={`${portal}-signin`}>
               <div style={{ marginBottom: 20 }}>
                 <h2 style={{ fontSize: 20, marginBottom: 4 }}>
-                  {portal === 'admin' ? 'Administrator sign in' : 'Workforce sign in'}
+                  {portal === 'admin' ? 'Administrator sign in' : 'Employees sign in'}
                 </h2>
                 <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
                   {portal === 'admin'
@@ -245,12 +245,15 @@ export function LoginPage({ onLogin }) {
                 </div>
 
                 <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
-                  {loading ? 'Signing in...' : (portal === 'admin' ? 'Sign in to admin console' : 'Sign in')}
+                  {loading ? 'Signing in...' : (portal === 'admin' ? 'Sign in to admin dashboard' : 'Sign in')}
                 </button>
               </form>
 
               {portal === 'admin' && (
-                <div style={{ marginTop: 12 }}>
+                <>
+                  <div className="auth-or-divider">
+                    <span>or</span>
+                  </div>
                   <button
                     type="button"
                     className="btn btn-secondary btn-block"
@@ -258,7 +261,7 @@ export function LoginPage({ onLogin }) {
                   >
                     Enroll your company
                   </button>
-                </div>
+                </>
               )}
 
               <div className="demo-section">

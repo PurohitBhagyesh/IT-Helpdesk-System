@@ -1046,6 +1046,23 @@ textarea.form-control {
   padding: 28px;
 }
 
+.auth-or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.auth-or-divider::before,
+.auth-or-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--border-hairline);
+}
+
 .demo-section {
   margin-top: 20px;
   padding-top: 16px;
