@@ -1,19 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { PriorityBadge, StatusBadge } from '../components/StatusBadge';
 
 export function EmployeePage({ user }) {
   const [tickets, setTickets] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [contactInfo, setContactInfo] = useState('');
   const [alert, setAlert] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+
   async function loadTickets() {
-    const list = await api.getTickets(user.id);
-    setTickets(list);
+    setError('');
+    try {
+      const list = await api.getTickets(user.id);
+      setTickets(list);
+    } catch (err) {
+      setError(err.message || 'Unable to load your tickets.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -22,20 +34,24 @@ export function EmployeePage({ user }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    setError('');
+    setAlert('');
     setSubmitting(true);
     try {
       const created = await api.createTicket({
-        title,
-        description,
-        contactInfo,
+        title: title.trim(),
+        description: description.trim(),
+        contactInfo: contactInfo.trim(),
         employeeId: user.id,
         employeeName: user.name
       });
       setTitle('');
       setDescription('');
       setContactInfo('');
-      setAlert(`Ticket #${created.ticketNumber} submitted and added to the support queue.`);
+      setAlert(`Ticket #${created.ticketNumber} submitted (${created.category} · ${created.priority} priority) and added to the support queue.`);
       await loadTickets();
+    } catch (err) {
+      setError(err.message || 'Failed to submit ticket.');
     } finally {
       setSubmitting(false);
     }
@@ -46,6 +62,24 @@ export function EmployeePage({ user }) {
   const progressCount = tickets.filter((t) => t.status === 'IN_PROGRESS').length;
   const resolvedCount = tickets.filter((t) => t.status === 'RESOLVED' || t.status === 'CLOSED').length;
 
+  const filteredTickets = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return tickets.filter((t) => {
+      if (statusFilter === 'RESOLVED') {
+        if (t.status !== 'RESOLVED' && t.status !== 'CLOSED') return false;
+      } else if (statusFilter !== 'ALL' && t.status !== statusFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        String(t.ticketNumber).includes(q) ||
+        t.title.toLowerCase().includes(q) ||
+        (t.category || '').toLowerCase().includes(q) ||
+        (t.assignedName || '').toLowerCase().includes(q)
+      );
+    });
+  }, [tickets, search, statusFilter]);
+
   return (
     <div>
       <div className="page-header">
@@ -55,34 +89,35 @@ export function EmployeePage({ user }) {
         </div>
       </div>
 
-      {alert && <div className="alert-banner is-success">{alert}</div>}
+      {alert && <div className="alert-banner is-success" role="status">{alert}</div>}
+      {error && <div className="alert-banner is-error" role="alert">{error}</div>}
 
       <div className="row g-3 mb-4">
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3">
           <div className="stat-card h-100">
             <div className="stat-label">Total reported</div>
-            <div className="stat-value">{total}</div>
+            <div className="stat-value">{loading ? '—' : total}</div>
             <div className="stat-note">Your tickets</div>
           </div>
         </div>
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3">
           <div className="stat-card h-100">
             <div className="stat-label">Open</div>
-            <div className="stat-value">{openCount}</div>
+            <div className="stat-value">{loading ? '—' : openCount}</div>
             <div className="stat-note">Awaiting technician</div>
           </div>
         </div>
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3">
           <div className="stat-card h-100">
             <div className="stat-label">In progress</div>
-            <div className="stat-value">{progressCount}</div>
+            <div className="stat-value">{loading ? '—' : progressCount}</div>
             <div className="stat-note">Under investigation</div>
           </div>
         </div>
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3">
           <div className="stat-card h-100">
             <div className="stat-label">Resolved</div>
-            <div className="stat-value">{resolvedCount}</div>
+            <div className="stat-value">{loading ? '—' : resolvedCount}</div>
             <div className="stat-note">Completed</div>
           </div>
         </div>
@@ -92,7 +127,7 @@ export function EmployeePage({ user }) {
         <div className="card-header">
           <div>
             <h3>Report an incident</h3>
-            <p className="card-subtitle">Provide issue details so the helpdesk team can route and resolve it</p>
+            <p className="card-subtitle">Provide issue details so rule-based triage can classify and route it to IT staff</p>
           </div>
         </div>
 
@@ -100,7 +135,7 @@ export function EmployeePage({ user }) {
           <div className="ticket-form-grid">
             <div className="ticket-form-col">
               <div className="form-group">
-                <label htmlFor="ticket-title">Issue summary</label>
+                <label htmlFor="ticket-title">Issue summary<span className="req-star">*</span></label>
                 <input
                   id="ticket-title"
                   className="form-control"
@@ -124,7 +159,7 @@ export function EmployeePage({ user }) {
             </div>
 
             <div className="ticket-form-col">
-              <label htmlFor="ticket-desc">Description</label>
+              <label htmlFor="ticket-desc">Description<span className="req-star">*</span></label>
               <textarea
                 id="ticket-desc"
                 className="form-control"
@@ -137,8 +172,8 @@ export function EmployeePage({ user }) {
           </div>
 
           <div className="form-actions-bar">
-            <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-              Submitted tickets are saved directly to the organization queue.
+            <span style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
+              Automated keyword triage assigns category, priority, and initial troubleshooting steps upon submission.
             </span>
             <button type="submit" className="btn btn-primary" disabled={submitting}>
               {submitting ? 'Submitting...' : 'Submit support ticket'}
@@ -151,9 +186,37 @@ export function EmployeePage({ user }) {
         <div className="card-header">
           <div>
             <h3>My incident history</h3>
-            <p className="card-subtitle">Submitted tickets stored in MongoDB</p>
+            <p className="card-subtitle">Track live status, assigned technician, and resolution notes</p>
           </div>
-          <span className="meta-tag">{tickets.length} tickets</span>
+          <span className="meta-tag">{filteredTickets.length} of {tickets.length} tickets</span>
+        </div>
+
+        <div className="filter-bar">
+          <input
+            type="search"
+            className="form-control filter-search"
+            placeholder="Search by #ID, summary, or technician..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search my tickets"
+          />
+          <div className="filter-pills" role="group" aria-label="Filter by status">
+            {[
+              { id: 'ALL', label: 'All' },
+              { id: 'OPEN', label: 'Open' },
+              { id: 'IN_PROGRESS', label: 'In progress' },
+              { id: 'RESOLVED', label: 'Resolved' }
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className={`filter-pill ${statusFilter === f.id ? 'active' : ''}`}
+                onClick={() => setStatusFilter(f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="table-responsive">
@@ -171,12 +234,38 @@ export function EmployeePage({ user }) {
               </tr>
             </thead>
             <tbody>
-              {tickets.length === 0 ? (
+              {loading ? (
+                [1, 2, 3].map((n) => (
+                  <tr key={n}>
+                    <td colSpan="8"><div className="skeleton skeleton-line" /></td>
+                  </tr>
+                ))
+              ) : filteredTickets.length === 0 ? (
                 <tr>
-                  <td colSpan="8" className="table-empty">No tickets submitted yet.</td>
+                  <td colSpan="8">
+                    <div className="empty-state">
+                      <div className="empty-state-title">
+                        {tickets.length === 0 ? 'No tickets submitted yet' : 'No matching tickets'}
+                      </div>
+                      <div className="empty-state-desc">
+                        {tickets.length === 0
+                          ? 'Use the form above to report a hardware, software, network, or access issue.'
+                          : 'Try adjusting your search query or status filter.'}
+                      </div>
+                      {tickets.length > 0 && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => { setSearch(''); setStatusFilter('ALL'); }}
+                        >
+                          Clear filters
+                        </button>
+                      )}
+                    </div>
+                  </td>
                 </tr>
               ) : (
-                tickets.map((t) => (
+                filteredTickets.map((t) => (
                   <tr key={t._id}>
                     <td><span className="code-chip">#{t.ticketNumber}</span></td>
                     <td>

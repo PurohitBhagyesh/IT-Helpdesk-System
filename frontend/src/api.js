@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+const API_BASE = import.meta.env?.VITE_API_URL || '/api';
 
 // Static-host fallback (used automatically when deployed to Vercel without a live backend)
 const KEYWORD_RULES = {

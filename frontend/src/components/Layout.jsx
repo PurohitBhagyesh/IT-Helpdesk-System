@@ -18,25 +18,36 @@ export function Layout({ user, onLogout }) {
   const [message, setMessage] = useState('');
   const [empCode, setEmpCode] = useState(user?.employeeIdCode || '');
   const [feedback, setFeedback] = useState('');
+  const [enquiryError, setEnquiryError] = useState('');
+  const [sending, setSending] = useState(false);
 
   async function handleSendEnquiry(e) {
     e.preventDefault();
-    await api.createEnquiry({
-      senderId: user.id,
-      senderName: user.name,
-      senderEmail: user.email,
-      senderRole: user.role,
-      employeeIdCode: empCode || user.employeeIdCode || 'ID',
-      subject,
-      message
-    });
-    setFeedback('Message sent to administrator.');
-    setTimeout(() => {
-      setFeedback('');
-      setSubject('');
-      setMessage('');
-      setContactOpen(false);
-    }, 1000);
+    setEnquiryError('');
+    setFeedback('');
+    setSending(true);
+    try {
+      await api.createEnquiry({
+        senderId: user.id,
+        senderName: user.name,
+        senderEmail: user.email,
+        senderRole: user.role,
+        employeeIdCode: empCode || user.employeeIdCode || 'ID',
+        subject: subject.trim(),
+        message: message.trim()
+      });
+      setFeedback('Message sent to administrator.');
+      setTimeout(() => {
+        setFeedback('');
+        setSubject('');
+        setMessage('');
+        setContactOpen(false);
+      }, 900);
+    } catch (err) {
+      setEnquiryError(err.message || 'Failed to send enquiry. Please try again.');
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -133,14 +144,15 @@ export function Layout({ user, onLogout }) {
               />
             </div>
 
-            {feedback && <div className="alert-banner is-success">{feedback}</div>}
+            {feedback && <div className="alert-banner is-success" role="status">{feedback}</div>}
+            {enquiryError && <div className="alert-banner is-error" role="alert">{enquiryError}</div>}
 
             <div className="modal-footer">
               <button type="button" className="btn btn-secondary" onClick={() => setContactOpen(false)}>
                 Cancel
               </button>
-              <button type="submit" className="btn btn-primary">
-                Send enquiry
+              <button type="submit" className="btn btn-primary" disabled={sending}>
+                {sending ? 'Sending...' : 'Send enquiry'}
               </button>
             </div>
           </form>

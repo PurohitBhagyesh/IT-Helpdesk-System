@@ -2,8 +2,8 @@
 
 A minimal, full-stack **MERN** IT incident intake, automated triage, and ticket management platform built with **HTML5**, **CSS3**, **Bootstrap 5**, **JavaScript**, **React.js**, **Node.js**, **Express.js**, and **MongoDB**.
 
-- **Live App:** https://aiithelpdesksystem.devs.surf/
-- **API Health:** https://ai-it-helpdesk-api.onrender.com/api/health
+- **Live App:** https://ithelpdesksystem.devs.surf/
+- **API Health:** https://it-helpdesk-api.onrender.com/api/health
 
 ---
 
@@ -66,7 +66,7 @@ npm run dev
 ## Project Structure
 
 ```
-ai-it-helpdesk-system/
+it-helpdesk-system/
 ├── backend/
 │   ├── config/          MongoDB connection & initial seed data
 │   ├── models/          Mongoose schemas (User, Ticket, Enquiry)
