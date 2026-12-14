@@ -624,7 +624,6 @@ export function AdminPage({ user }) {
                       <td style={{ color: 'var(--text-secondary)' }}>{e.message}</td>
                       <td>
                         <span className={`status-badge ${e.status === 'RESOLVED' ? 'badge-resolved' : 'badge-inprogress'}`}>
-                          <span className="status-dot" aria-hidden="true" />
                           {e.status === 'RESOLVED' ? 'Resolved' : 'Pending'}
                         </span>
                       </td>

@@ -48,7 +48,7 @@ export function EmployeePage({ user }) {
       setTitle('');
       setDescription('');
       setContactInfo('');
-      setAlert(`Ticket #${created.ticketNumber} submitted (${created.category} · ${created.priority} priority) and added to the support queue.`);
+      setAlert(`Ticket #${created.ticketNumber} submitted (${created.category}, ${created.priority} priority) and added to the support queue.`);
       await loadTickets();
     } catch (err) {
       setError(err.message || 'Failed to submit ticket.');

@@ -826,20 +826,8 @@ label {
   color: var(--text-muted);
 }
 
-.pw-rule-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background-color: var(--border-hover);
-  transition: background-color var(--dur-fast) var(--ease-out);
-}
-
 .pw-rule.is-met {
   color: var(--text-primary);
-}
-
-.pw-rule.is-met .pw-rule-dot {
-  background-color: var(--text-primary);
 }
 
 .form-control[readonly] {
@@ -865,7 +853,6 @@ textarea.form-control {
 .status-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   height: 24px;
   padding: 0 9px;
   border-radius: var(--radius-keycap);
@@ -875,14 +862,6 @@ textarea.form-control {
   border: 1px solid var(--border-hairline);
   color: var(--text-secondary);
   white-space: nowrap;
-}
-
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background-color: currentColor;
-  flex-shrink: 0;
 }
 
 .badge-open {
@@ -1446,27 +1425,13 @@ textarea.form-control {
 }
 
 .timeline-item {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
+  padding-left: 12px;
+  border-left: 2px solid var(--border-hairline);
   font-size: 13px;
 }
 
-.timeline-dot {
-  width: 8px;
-  height: 8px;
-  margin-top: 6px;
-  border-radius: 999px;
-  background-color: var(--text-secondary);
-  flex-shrink: 0;
-}
-
-.timeline-dot.is-system {
-  background-color: var(--text-muted);
-}
-
-.timeline-dot.is-resolved {
-  background-color: var(--text-primary);
+.timeline-item.is-resolved {
+  border-left-color: var(--border-strong);
 }
 
 .timeline-time {

@@ -305,11 +305,7 @@ export function TicketDetailsPage({ user }) {
               </div>
               <div className="timeline-list">
                 {timeline.map((ev) => (
-                  <div key={ev.id} className="timeline-item">
-                    <span
-                      className={`timeline-dot ${ev.kind === 'system' ? 'is-system' : (ev.kind === 'resolved' ? 'is-resolved' : '')}`}
-                      aria-hidden="true"
-                    />
+                  <div key={ev.id} className={`timeline-item ${ev.kind === 'resolved' ? 'is-resolved' : ''}`}>
                     <div>
                       <div style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{ev.title}</div>
                       <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>{ev.detail}</div>

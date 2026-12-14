@@ -124,7 +124,7 @@ export function StaffPage({ user }) {
             <h3>Incoming triage queue</h3>
             <p className="card-subtitle">Open incidents awaiting technician ownership</p>
           </div>
-          <span className="status-badge badge-open"><span className="status-dot" aria-hidden="true" />{unassignedAll.length} open</span>
+          <span className="status-badge badge-open">{unassignedAll.length} open</span>
         </div>
 
         <div className="filter-bar">
@@ -233,7 +233,7 @@ export function StaffPage({ user }) {
             <h3>My assigned incidents</h3>
             <p className="card-subtitle">Active and completed tickets owned by you</p>
           </div>
-          <span className="status-badge badge-inprogress"><span className="status-dot" aria-hidden="true" />{assignedAll.length} assigned</span>
+          <span className="status-badge badge-inprogress">{assignedAll.length} assigned</span>
         </div>
 
         <div className="table-responsive">

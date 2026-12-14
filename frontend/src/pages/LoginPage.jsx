@@ -366,7 +366,7 @@ export function LoginPage({ onLogin }) {
                       className={`demo-chip ${selectedDemo?.key === 'admin' ? 'is-selected' : ''}`}
                       onClick={() => fillDemo(DEMO_ACCOUNTS.admin)}
                     >
-                      System Admin · Administrator
+                      System Admin (Administrator)
                     </button>
                   ) : (
                     <>
@@ -375,14 +375,14 @@ export function LoginPage({ onLogin }) {
                         className={`demo-chip ${selectedDemo?.key === 'employee' ? 'is-selected' : ''}`}
                         onClick={() => fillDemo(DEMO_ACCOUNTS.employee)}
                       >
-                        John Doe · Employee
+                        John Doe (Employee)
                       </button>
                       <button
                         type="button"
                         className={`demo-chip ${selectedDemo?.key === 'staff' ? 'is-selected' : ''}`}
                         onClick={() => fillDemo(DEMO_ACCOUNTS.staff)}
                       >
-                        Alex Support · IT Staff
+                        Alex Support (IT Staff)
                       </button>
                     </>
                   )}
@@ -514,13 +514,13 @@ export function LoginPage({ onLogin }) {
                   </div>
                   <div className="pw-rules" aria-live="polite">
                     <span className={`pw-rule ${pwChecks.length ? 'is-met' : ''}`}>
-                      <span className="pw-rule-dot" aria-hidden="true" /> 8+ characters
+                      {pwChecks.length ? '✓ ' : ''}8+ characters
                     </span>
                     <span className={`pw-rule ${pwChecks.upper ? 'is-met' : ''}`}>
-                      <span className="pw-rule-dot" aria-hidden="true" /> 1 uppercase
+                      {pwChecks.upper ? '✓ ' : ''}1 uppercase
                     </span>
                     <span className={`pw-rule ${pwChecks.lower ? 'is-met' : ''}`}>
-                      <span className="pw-rule-dot" aria-hidden="true" /> 1 lowercase
+                      {pwChecks.lower ? '✓ ' : ''}1 lowercase
                     </span>
                   </div>
                   {regErrors.password && <div className="field-error" role="alert">{regErrors.password}</div>}

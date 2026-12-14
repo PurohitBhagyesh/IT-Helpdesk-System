@@ -8,7 +8,6 @@ export function StatusBadge({ status }) {
   const info = map[status] || map.OPEN;
   return (
     <span className={`status-badge ${info.cls}`}>
-      <span className="status-dot" aria-hidden="true" />
       {info.label}
     </span>
   );
@@ -20,7 +19,6 @@ export function PriorityBadge({ priority }) {
   const cls = `priority-${normalized.toLowerCase()}`;
   return (
     <span className={`status-badge ${cls}`}>
-      <span className="status-dot" aria-hidden="true" />
       {labelMap[normalized] || normalized}
     </span>
   );
