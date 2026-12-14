@@ -321,7 +321,7 @@ export function AdminPage({ user }) {
               <div className="card-header">
                 <div>
                   <h3>User directory</h3>
-                  <p className="card-subtitle">Click Edit to update or delete an account</p>
+                  <p className="card-subtitle">Manage organization users, roles, and access</p>
                 </div>
                 <span className="meta-tag">{users.length} accounts</span>
               </div>
@@ -348,9 +348,20 @@ export function AdminPage({ user }) {
                         <td><span className="meta-tag">{u.role}</span></td>
                         <td>{u.department}</td>
                         <td className="text-right">
-                          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditingUser({ ...u })}>
-                            Edit
-                          </button>
+                          <div className="flex-end">
+                            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditingUser({ ...u })}>
+                              Edit
+                            </button>
+                            {u.id !== user.id && (
+                              <button
+                                type="button"
+                                className="btn btn-danger btn-sm"
+                                onClick={() => handleDeleteUser(u.id, u.name)}
+                              >
+                                Delete
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))}
