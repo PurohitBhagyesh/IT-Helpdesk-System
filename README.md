@@ -21,7 +21,7 @@ A minimal, full-stack **MERN** IT incident intake, automated triage, and ticket 
 
 - **Dual Portal Authentication & Company Enrollment:**
   - **Employees Portal:** Dedicated sign-in for Employees and IT Technicians.
-  - **Administrator Portal:** Dedicated admin sign-in plus **Enroll your company** onboarding with username, organization name, department selector, and password strength validation (minimum 8 characters, at least 1 uppercase and 1 lowercase letter).
+  - **Admin Portal:** Dedicated admin sign-in plus **Enroll your company** onboarding with username, organization name, department selector, and password strength validation (minimum 8 characters, at least 1 uppercase and 1 lowercase letter).
 - **Employee Incident Desk:** Report IT issues cleanly with summary, desk/contact info, and description; backend triage assigns category (`NETWORK`, `HARDWARE`, `SOFTWARE`, `ACCESS`) and priority, and employees track live status and replies.
 - **IT Technician Support Queue:** Claim unassigned tickets (`IN_PROGRESS`), decline or re-route back to the queue with a logged system reason, collaborate in the ticket thread, and close with final resolution notes (`RESOLVED`).
 - **Administrator Console:** Monitor KPI cards alongside interactive **SVG Pie Charts** for **Incidents by category** and **Priority breakdown**, inspect the organization ticket ledger, provision/edit/delete user accounts, and resolve incoming mailbox enquiries.

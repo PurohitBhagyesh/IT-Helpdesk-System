@@ -175,7 +175,7 @@ export function LoginPage({ onLogin }) {
               className={`segmented-tab ${portal === 'admin' ? 'active' : ''}`}
               onClick={() => switchPortal('admin')}
             >
-              Administrator
+              Admin
             </button>
           </div>
 
@@ -185,7 +185,7 @@ export function LoginPage({ onLogin }) {
             <div className="auth-panel-enter" key={`${portal}-signin`}>
               <div style={{ marginBottom: 20 }}>
                 <h2 style={{ fontSize: 20, marginBottom: 4 }}>
-                  {portal === 'admin' ? 'Administrator sign in' : 'Employees sign in'}
+                  {portal === 'admin' ? 'Admin sign in' : 'Employees sign in'}
                 </h2>
                 <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
                   {portal === 'admin'
@@ -216,7 +216,6 @@ export function LoginPage({ onLogin }) {
                     className="form-control"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter password"
                     required
                   />
                 </div>
@@ -266,7 +265,7 @@ export function LoginPage({ onLogin }) {
               <div style={{ marginBottom: 20 }}>
                 <h2 style={{ fontSize: 20, marginBottom: 4 }}>Enroll your company</h2>
                 <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                  Register your organization and administrator account
+                  Register your organization and admin account
                 </p>
               </div>
 
@@ -279,7 +278,7 @@ export function LoginPage({ onLogin }) {
                     className="form-control"
                     value={regUsername}
                     onChange={(e) => setRegUsername(e.target.value)}
-                    placeholder="bhagyesh.admin"
+                    placeholder="Admin name"
                     required
                   />
                 </div>
@@ -335,7 +334,6 @@ export function LoginPage({ onLogin }) {
                     minLength={8}
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
-                    placeholder="Min 8 chars, 1 uppercase, 1 lowercase"
                     required
                   />
                   <span style={{ display: 'block', marginTop: 6, fontSize: 12, color: 'var(--text-muted)' }}>
