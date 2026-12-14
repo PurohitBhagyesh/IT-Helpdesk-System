@@ -1,37 +1,65 @@
 # IT Helpdesk System
 
-A minimal, full-stack **MERN** IT incident intake, automated triage, and ticket management platform built with **HTML5**, **CSS3**, **Bootstrap 5**, **JavaScript**, **React.js**, **Node.js**, **Express.js**, and **MongoDB**.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-ithelpdesksystem.devs.surf-2563eb?style=flat-square)](https://ithelpdesksystem.devs.surf/)
+[![React](https://img.shields.io/badge/React-18-149eca?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=flat-square&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square)](LICENSE)
 
-- **Live App:** https://ithelpdesksystem.devs.surf/
-- **API:** https://it-helpdesk-api-455v.onrender.com
-- **API Health:** https://it-helpdesk-api-455v.onrender.com/api/health
+A full-stack **MERN** platform for IT incident intake, automated triage, and ticket management. Employees report problems, rule-based triage classifies them, IT technicians resolve them, and administrators monitor everything from one dashboard. Built with **React**, **Node.js**, **Express**, **MongoDB**, and **Bootstrap 5**, with a responsive dark UI that works on phones, tablets, and desktops.
 
-> The API runs on Render's free plan, so the first request after a period of inactivity can take up to a minute while the service wakes up.
+| | Link |
+| :--- | :--- |
+| **Live app** | https://ithelpdesksystem.devs.surf/ |
+| **API** | https://it-helpdesk-api-455v.onrender.com |
+| **API health** | https://it-helpdesk-api-455v.onrender.com/api/health |
+| **Source code** | https://github.com/PurohitBhagyesh/IT-Helpdesk-System |
+
+> **Note:** The API runs on Render's free plan, which puts the server to sleep after about 15 minutes without traffic. The first request after a quiet period can take up to a minute. An uptime monitor (see [Keeping the API awake](#keeping-the-api-awake)) avoids this.
 
 ---
 
-## Tech Stack
+## Table of Contents
 
-| Layer | Technologies | Role |
-| :--- | :--- | :--- |
-| **Frontend** | HTML5, CSS3, Bootstrap 5, JavaScript, React 18, React Router | Master Page layout (`Layout.jsx`), responsive grids, role-based portals, SVG pie charts |
-| **Backend** | Node.js, Express.js | REST APIs for auth, tickets, automated triage, users, enquiries, analytics stats |
-| **Database** | MongoDB, Mongoose ODM, IndexedDB | `User`, `Ticket`, and `Enquiry` collections (`MONGO_URI`, `backend/localdb/`, or browser `it_helpdesk_localdb`) |
+- [Features](#features)
+- [User Roles](#user-roles)
+- [Demo Accounts](#demo-accounts)
+- [Architecture](#architecture)
+- [Services Used](#services-used)
+- [Tech Stack](#tech-stack)
+- [Local Setup](#local-setup)
+- [API Overview](#api-overview)
+- [Environment Variables](#environment-variables)
+- [Deployment Guide](#deployment-guide)
+- [Troubleshooting](#troubleshooting)
+- [Project Structure](#project-structure)
+- [Planned Improvements](#planned-improvements)
+- [Author](#author)
+- [License](#license)
 
 ---
 
-## Core Features
+## Features
 
-- **Dual Portal Authentication & Company Enrollment:**
-  - **Employee & IT Staff Portal:** Dedicated sign-in for Employees and IT Technicians with password visibility toggles, inline validation, and role-labeled demo accounts.
-  - **Admin Portal & Company Enrollment:** Dedicated administrator sign-in plus **Enroll your company** onboarding with organization name, department selection, live password strength checklist (minimum 8 characters, 1 uppercase, 1 lowercase), and password confirmation.
-- **Responsive Monochrome Obsidian UI:** Dark charcoal/obsidian surfaces adapt across desktop, tablet, and mobile layouts, with minimal blue focus/active states, red required-field indicators, dot-free badges/timelines, and smooth page and tab transitions that respect `prefers-reduced-motion`.
-- **Employee Incident Desk:** Submit hardware, software, network, or access tickets with search and status filters; rule-based keyword triage assigns category, priority, and initial troubleshooting steps automatically.
-- **IT Technician Support Queue:** Filter incoming and assigned queues by priority or keyword, claim open tickets (`IN_PROGRESS`), re-route with logged system reasons, collaborate in the ticket thread, and close with final resolution notes (`RESOLVED`).
-- **Ticket Lifecycle & Activity Timeline:** Track every incident across a 3-stage lifecycle (`Open` → `In progress` → `Resolved`) with chronological activity events and direct messaging.
-- **Admin Dashboard & Mailbox:** Monitor KPI cards alongside interactive monochrome **SVG Pie Charts** for **Incidents by category** and **Priority breakdown**, filter the organization ticket ledger, provision/edit/delete user accounts, and process **Contact administrator** enquiries. Mailbox CODE identifiers are clearly centered; marking an enquiry (`Marked`) notifies the Employee or IT Technician in their workspace.
-- **Account Menu:** Use the right-aligned three-line header menu to view account details and sign out; Employees and IT Technicians can also open the Contact administrator form from this menu.
-- **Persistent LocalDB Fallback:** Stores users, tickets, messages, and enquiries in browser **IndexedDB** (`it_helpdesk_localdb`, mirrored to `localStorage`) when offline, and persists embedded MongoDB data to `backend/localdb/` on local server runs.
+- **Dual portal sign-in and company enrollment.** Separate sign-in for Employees and IT Staff and for Administrators, with password visibility toggles, inline validation, and an **Enroll your company** flow (organization name, department, live password strength checklist, and password confirmation).
+- **Automated triage.** Rule-based keyword classification assigns a category (hardware, software, network, access), a priority, and initial troubleshooting steps to every new ticket.
+- **Employee incident desk.** Submit tickets, search and filter by status, view details, and message technicians.
+- **IT technician queue.** Filter by priority or keyword, claim open tickets, re-route with a logged reason, collaborate in the ticket thread, and close with resolution notes.
+- **Ticket lifecycle and timeline.** Every incident moves through `Open`, `In progress`, and `Resolved`, with a chronological activity timeline.
+- **Admin dashboard.** KPI cards and interactive SVG pie charts for incidents by category and by priority, an organization-wide ticket ledger, and full user management (add, edit, delete).
+- **Admin mailbox.** Employees and technicians can use **Contact administrator**; admins process enquiries, and marking one as handled notifies the sender.
+- **Responsive dark UI.** Charcoal surfaces, minimal blue accents, smooth transitions that respect `prefers-reduced-motion`, and a right-aligned account menu on every screen size.
+- **Offline fallback.** If the API is unreachable, the frontend falls back to browser-local storage (IndexedDB mirrored to `localStorage`). This data stays in that browser and is not shared.
+
+---
+
+## User Roles
+
+| Role | What they can do |
+| :--- | :--- |
+| **Employee** | Submit and search incidents, view ticket details, message technicians, contact the administrator |
+| **IT Technician** | View and filter the queue, claim and re-route tickets, message reporters, record resolutions, contact the administrator |
+| **Administrator** | View analytics, browse all tickets, create, edit and delete accounts, process enquiries |
 
 ---
 
@@ -43,9 +71,47 @@ A minimal, full-stack **MERN** IT incident intake, automated triage, and ticket 
 | IT Technician | `alex.staff@helpdesk.com` | `staff123` |
 | Administrator | `admin@helpdesk.com` | `admin123` |
 
-These accounts and sample tickets are seeded when the backend database is empty. The frontend also provides them in its browser-local fallback.
+These accounts and three sample tickets are seeded when the database is empty.
 
-> **Security note:** These are public demo credentials. Use them only for local evaluation or demos. Before real people use a deployment, remove or change the demo accounts and hide the demo account buttons on the login page.
+> **Security note:** These are public demo credentials. Remove or change them, and hide the demo account buttons on the login page, before real people use a deployment.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[User browser<br/>phone or desktop] -->|HTTPS| D[Custom domain<br/>ithelpdesksystem.devs.surf]
+    D --> V[Vercel<br/>React frontend]
+    V -->|REST /api| R[Render<br/>Node and Express API]
+    R -->|Mongoose| M[(MongoDB)]
+    UR[UptimeRobot] -.->|ping /api/health<br/>every 5 min| R
+```
+
+The React app is served from Vercel's CDN on a custom subdomain. It calls the Express REST API hosted on Render, which stores data in MongoDB. A monitor pings the health endpoint so the free Render instance stays awake.
+
+---
+
+## Services Used
+
+| Service | What it does in this project |
+| :--- | :--- |
+| [**devs.surf**](https://devs.surf) | Free subdomain for the live app (`ithelpdesksystem.devs.surf`) |
+| [**Vercel**](https://vercel.com) | Hosts the React frontend and handles the custom domain configuration |
+| [**Render**](https://render.com) | Hosts the Node.js and Express backend and REST API (`npm install`, `npm start`) |
+| [**MongoDB Atlas**](https://www.mongodb.com) | Stores users, tickets, and enquiries |
+| [**UptimeRobot**](https://uptimerobot.com) | Pings the API health check to keep Render's free tier from going to sleep |
+| [**GitHub**](https://github.com/PurohitBhagyesh/IT-Helpdesk-System) | Source control; Vercel and Render redeploy automatically on every push |
+
+---
+
+## Tech Stack
+
+| Layer | Technologies | Role |
+| :--- | :--- | :--- |
+| **Frontend** | HTML5, CSS3, Bootstrap 5, JavaScript, React 18, React Router, Vite | Shared layout (`Layout.jsx`), responsive grids, role-based portals, SVG pie charts |
+| **Backend** | Node.js, Express.js | REST APIs for auth, tickets, automated triage, users, enquiries, and analytics |
+| **Database** | MongoDB, Mongoose, IndexedDB | `User`, `Ticket`, and `Enquiry` collections; browser fallback storage |
 
 ---
 
@@ -58,24 +124,22 @@ These accounts and sample tickets are seeded when the backend database is empty.
 
 ### 1. Start the backend
 
-In a terminal:
-
 ```bash
 cd backend
 npm ci
 npm run dev
 ```
 
-The API starts at `http://localhost:5001` and exposes a health check at `http://localhost:5001/api/health`. On startup it seeds demo users and sample tickets if the configured database is empty.
+The API starts at `http://localhost:5001` with a health check at `http://localhost:5001/api/health`. On startup it seeds the demo users and sample tickets if the database is empty.
 
-To use a MongoDB instance, create `backend/.env` and set:
+To use your own MongoDB, create `backend/.env`:
 
 ```dotenv
 MONGO_URI=mongodb://127.0.0.1:27017/mern_helpdesk
 PORT=5001
 ```
 
-`PORT` is optional and defaults to `5001`. If `MONGO_URI` is omitted, the backend first tries MongoDB on the default local port and then starts a persistent embedded database in `backend/localdb/`. A configured but unreachable `MONGO_URI` is treated as an error rather than silently switching databases.
+If `MONGO_URI` is omitted, the backend tries MongoDB on the default local port and otherwise starts a persistent embedded database in `backend/localdb/`. A configured but unreachable `MONGO_URI` is treated as an error rather than silently switching databases.
 
 ### 2. Start the frontend
 
@@ -87,18 +151,9 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173`. Vite proxies `/api` requests to the local backend, so no frontend environment file is required for local development. For a different API host, set `VITE_API_URL` to the API base URL, including `/api` (for example, `https://api.example.com/api`).
+Open `http://localhost:5173`. Vite proxies `/api` requests to the local backend, so no frontend environment file is needed for local development.
 
-### Using the app
-
-- Sign in through the Employee & IT Staff portal or the Admin portal with one of the demo accounts above.
-- Employees can submit and search incidents, view ticket details, and exchange messages with IT staff.
-- IT technicians can claim open incidents, re-route tickets, communicate with reporters, and record resolutions.
-- Administrators can review incident analytics, provision and manage accounts, and process the enquiry mailbox.
-- The header's three-line account menu is positioned at the right edge on all screen sizes; Employees and IT Technicians can use it to contact the administrator.
-- If the API is unavailable, the frontend falls back to browser-local data stored in IndexedDB and localStorage. This data is local to that browser and is not shared with the backend or other users.
-
-### Build the frontend
+### 3. Build the frontend
 
 ```bash
 cd frontend
@@ -120,40 +175,79 @@ The production bundle is written to `frontend/dist/`.
 | `/api/tickets` | Create, list, update, and message on tickets |
 | `/api/users` | User accounts |
 | `/api/enquiries` | Contact administrator enquiries |
-| `/api/admin` | Admin dashboard statistics and management |
+| `/api/admin` | Dashboard statistics and management |
 
-Unknown routes return a JSON `404` (`Route not found: METHOD /path`).
+Unknown routes return a JSON `404`: `Route not found: METHOD /path`.
 
 ---
 
 ## Environment Variables
 
-### Backend (Render or `backend/.env`)
+### Backend (Render, or `backend/.env`)
 
 | Variable | Required | Description |
 | :--- | :--- | :--- |
-| `MONGO_URI` | **Yes, in production** | MongoDB Atlas connection string. Without it the backend falls back to a temporary local database, and **data is lost on every Render restart or redeploy**. |
-| `PORT` | No | Defaults to `5001` locally. Render sets this automatically (`10000`). |
-| `FRONTEND_URL` | No | Extra origin allowed by CORS, for example a Vercel preview URL. |
+| `MONGO_URI` | **Yes, in production** | MongoDB connection string. Without it the backend uses a temporary local database, and **data is lost on every Render restart or redeploy**. |
+| `PORT` | No | Defaults to `5001` locally. Render sets this automatically. |
+| `FRONTEND_URL` | No | An extra origin allowed by CORS, such as a Vercel preview URL. |
 
-The backend already allows `https://ithelpdesksystem.devs.surf`, `http://localhost:5173`, and `http://localhost:3000` by default. To allow another origin, either set `FRONTEND_URL` or add it to `allowedOrigins` in `backend/server.js`.
+The backend already allows `https://ithelpdesksystem.devs.surf`, `http://localhost:5173`, and `http://localhost:3000`. To allow another origin, set `FRONTEND_URL` or add it to `allowedOrigins` in `backend/server.js`.
 
-### Frontend (Vercel or `frontend/.env`)
+### Frontend (Vercel, or `frontend/.env`)
 
 | Variable | Required | Description |
 | :--- | :--- | :--- |
-| `VITE_API_URL` | **Yes, in production** | API base URL **including `/api`**, for example `https://it-helpdesk-api-455v.onrender.com/api`. |
+| `VITE_API_URL` | **Yes, in production** | API base URL **ending in `/api`**, for example `https://it-helpdesk-api-455v.onrender.com/api` |
 
-Environment variables are read at build time, so **redeploy the frontend after changing `VITE_API_URL`**.
+Vite reads environment variables at build time, so **redeploy the frontend after changing `VITE_API_URL`**.
+
+> Never commit passwords, connection strings, or `.env` files. Keep them in Render's and Vercel's environment settings, and make sure `.env` is listed in `.gitignore`.
 
 ---
 
-## Deployment Architecture
+## Deployment Guide
 
-- **Frontend (Vercel + Custom Domain):** Set the project root to `frontend`, use the Vite build command `npm run build`, and publish `dist`. The SPA rewrite is in `frontend/vercel.json`. Configure `VITE_API_URL` as the deployed API base URL ending in `/api`.
-- **Backend (Render):** `render.yaml` configures the backend service with `rootDir: backend`, `npm install`, `npm start`, and `/api/health` as its health check. The server binds to `0.0.0.0` on the port Render provides and shuts down gracefully on `SIGTERM` during redeploys.
-- **Database (MongoDB Atlas):** Create a free cluster, allow network access from Render (for example `0.0.0.0/0`), and set the secret `MONGO_URI` in Render. The backend intentionally stops if this configured database cannot be reached.
-- **Keeping the free API awake (optional):** Add an uptime monitor (for example UptimeRobot) that requests `https://it-helpdesk-api-455v.onrender.com/api/health` every 5 to 10 minutes.
+### 1. Database: MongoDB Atlas
+
+1. Create a free cluster.
+2. **Database Access:** add a user with a letters-and-numbers password and the role *Read and write to any database*.
+3. **Network Access:** add `0.0.0.0/0`, since Render's free plan has no fixed IP.
+4. Copy the connection string and add a database name before the `?`:
+   ```
+   mongodb+srv://<user>:<password>@<cluster>.mongodb.net/helpdesk?retryWrites=true&w=majority
+   ```
+   If the password contains special characters, URL-encode them (`@` becomes `%40`).
+
+### 2. Backend: Render
+
+1. Create a **Web Service** from the GitHub repository.
+2. Set the root directory to `backend`, the build command to `npm install`, and the start command to `npm start`.
+3. Set `/api/health` as the health check path.
+4. In **Environment**, add `MONGO_URI` (from step 1). Render supplies `PORT` automatically.
+5. Deploy, then confirm that `https://<your-service>.onrender.com/api/health` returns `"status":"UP"`.
+
+The repository's `render.yaml` describes this service. Secrets such as `MONGO_URI` should be declared with `sync: false` and set in the dashboard.
+
+### 3. Frontend: Vercel
+
+1. Import the GitHub repository and set the root directory to `frontend`.
+2. Use the Vite defaults: build command `npm run build`, output directory `dist`. The single-page-app rewrite lives in `frontend/vercel.json`.
+3. Add the environment variable `VITE_API_URL` set to `https://<your-service>.onrender.com/api`.
+4. Deploy.
+
+### 4. Domain
+
+Add your domain (for example a free `devs.surf` subdomain) under **Settings, then Domains** in Vercel, and create the DNS record Vercel shows you. If you change domains, add the new one to the backend's CORS list.
+
+### Keeping the API awake
+
+Render's free plan sleeps after about 15 minutes of inactivity. Create a free [UptimeRobot](https://uptimerobot.com) HTTP monitor for:
+
+```
+https://<your-service>.onrender.com/api/health
+```
+
+with a 5-minute interval. It also emails you if the API goes down.
 
 ---
 
@@ -161,11 +255,12 @@ Environment variables are read at build time, so **redeploy the frontend after c
 
 | Symptom | Likely cause and fix |
 | :--- | :--- |
-| Login page shows **"Load failed"** | The frontend cannot reach the API. Check `VITE_API_URL` points to the correct Render URL, redeploy the frontend, and allow up to a minute if the API is waking up. |
+| Login page shows **"Load failed"** | The frontend cannot reach the API. Check that `VITE_API_URL` is the correct Render URL, redeploy the frontend, and allow up to a minute if the API is waking up. |
 | **"Route not found: POST /auth/login"** | `VITE_API_URL` is missing `/api`. It must end in `/api`. |
-| Tickets or users disappear after a restart | `MONGO_URI` is not set on Render, so the temporary local database is being used. Set it to your Atlas connection string and redeploy. |
-| Browser console shows a **CORS** error | The frontend origin is not allowed. Add it to `allowedOrigins` in `backend/server.js` or set `FRONTEND_URL` in Render. |
-| First request is very slow | The free Render service was asleep. Use an uptime monitor as described above. |
+| Tickets or users disappear after a restart | `MONGO_URI` is not set on Render, so the temporary local database is in use. Set it and redeploy. |
+| Render logs show **"Startup failed"** | `MONGO_URI` is set but the database cannot be reached. Check the Atlas username and password, URL-encode special characters, and confirm Network Access allows `0.0.0.0/0` and the cluster is not paused. |
+| Browser console shows a **CORS** error | The frontend origin is not allowed. Add it to `allowedOrigins` in `backend/server.js` or set `FRONTEND_URL`. |
+| First request is very slow | The free Render service was asleep. Use an uptime monitor. |
 
 ---
 
@@ -174,19 +269,19 @@ Environment variables are read at build time, so **redeploy the frontend after c
 ```
 it-helpdesk-system/
 ├── backend/
-│   ├── config/          MongoDB connection & initial seed data
+│   ├── config/          MongoDB connection and seed data
 │   ├── models/          Mongoose schemas (User, Ticket, Enquiry)
-│   ├── routes/          Express REST API routers
-│   ├── utils/           Automated ticket classifier & SHA-256 hashing
+│   ├── routes/          Express routers (auth, tickets, users, enquiries, admin)
+│   ├── utils/           Ticket classifier and SHA-256 hashing
 │   ├── package.json
 │   └── server.js
 ├── frontend/
 │   ├── src/
 │   │   ├── components/  Layout, BrandLogo, Modal, PieChart, StatusBadge
 │   │   ├── pages/       LoginPage, EmployeePage, StaffPage, AdminPage, TicketDetailsPage
-│   │   ├── api.js       REST client with IndexedDB/localdb fallback
+│   │   ├── api.js       REST client with IndexedDB fallback
 │   │   ├── localDb.js   Browser IndexedDB storage (it_helpdesk_localdb)
-│   │   └── index.css    Monochrome Obsidian theme (Plus Jakarta Sans, Space Grotesk, IBM Plex Mono)
+│   │   └── index.css    Dark theme (Plus Jakarta Sans, Space Grotesk, IBM Plex Mono)
 │   ├── index.html
 │   ├── package.json
 │   ├── vercel.json
@@ -195,6 +290,24 @@ it-helpdesk-system/
 ├── LICENSE
 └── README.md
 ```
+
+---
+
+## Planned Improvements
+
+- Email notifications when a ticket is updated or resolved
+- File and screenshot attachments on tickets
+- Token-based authentication with salted password hashing
+- Rate limiting on sign-in and input sanitization hardening
+- Ticket SLA timers and overdue highlighting
+- A knowledge base with search to reduce repeat tickets
+- Installable PWA support for phones
+
+---
+
+## Author
+
+Built by **Bhagyesh Purohit** ([@PurohitBhagyesh](https://github.com/PurohitBhagyesh)).
 
 ---
 
