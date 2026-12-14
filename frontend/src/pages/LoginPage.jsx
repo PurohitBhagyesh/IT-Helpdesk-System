@@ -127,25 +127,25 @@ export function LoginPage({ onLogin }) {
         </div>
 
         <div>
-          <div style={{ maxWidth: 480 }}>
-            <h1 style={{ marginBottom: 14 }}>Enterprise IT support and incident operations</h1>
-            <p style={{ fontSize: 15, lineHeight: 1.65 }}>
-              Report technical issues, coordinate IT technicians, and track resolution analytics in an executive dark workspace.
+          <div style={{ maxWidth: 560 }}>
+            <h1 className="auth-hero-title">Streamlined IT support and incident resolution</h1>
+            <p className="auth-hero-subtitle">
+              Report workplace technical issues cleanly, dispatch tickets to IT specialists, and monitor resolution metrics across your organization.
             </p>
           </div>
 
           <div className="auth-summary-list">
             <div className="auth-summary-row">
-              <strong>Incident submission</strong>
-              <span>Structured tickets routed directly into the helpdesk queue</span>
+              <strong>Ticket intake</strong>
+              <span>Submit hardware, software, network, and access requests in seconds</span>
             </div>
             <div className="auth-summary-row">
-              <strong>Technician dispatch</strong>
-              <span>Assign ownership, reply in thread, and document final fixes</span>
+              <strong>Technician workflow</strong>
+              <span>Claim open issues, message reporters directly, and log resolved fixes</span>
             </div>
             <div className="auth-summary-row">
-              <strong>Operations overview</strong>
-              <span>Monitor workload, category split, and resolution rates</span>
+              <strong>Operations analytics</strong>
+              <span>Track incident volume, category share, and priority distribution live</span>
             </div>
           </div>
         </div>
