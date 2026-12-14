@@ -59,7 +59,7 @@ A full-stack **MERN** platform for IT incident intake, automated triage, and tic
 | :--- | :--- |
 | **Employee** | Submit and search incidents, view ticket details, message technicians, contact the administrator |
 | **IT Technician** | View and filter the queue, claim and re-route tickets, message reporters, record resolutions, contact the administrator |
-| **Administrator** | View analytics, browse all tickets, create, edit and delete accounts, process enquiries |
+| **Administrator** | View analytics, browse all tickets, create accounts, process enquiries; administrator accounts are protected from editing and deletion |
 
 ---
 
@@ -69,7 +69,8 @@ A full-stack **MERN** platform for IT incident intake, automated triage, and tic
 | :--- | :--- | :--- |
 | Employee | `john.doe@company.com` | `employee123` |
 | IT Technician | `alex.staff@helpdesk.com` | `staff123` |
-| Administrator | `admin@helpdesk.com` | `admin123` |
+
+The demo seed intentionally does not include an administrator account. Administrator accounts cannot be edited or deleted through the application.
 
 These accounts and three sample tickets are seeded when the database is empty.
 

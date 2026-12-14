@@ -120,6 +120,10 @@ export function AdminPage({ user }) {
 
   async function handleSaveUser(e) {
     e.preventDefault();
+    if (editingUser.role === 'ADMIN') {
+      setError('Administrator accounts cannot be edited.');
+      return;
+    }
     setError('');
     setSavingUser(true);
     try {
@@ -544,17 +548,21 @@ export function AdminPage({ user }) {
                               <td>{u.department || 'General'}</td>
                               <td className="text-right">
                                 <div className="flex-end">
-                                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditingUser({ ...u })}>
-                                    Edit
-                                  </button>
-                                  {u.id !== user.id && (
-                                    <button
-                                      type="button"
-                                      className="btn btn-danger btn-sm"
-                                      onClick={() => handleDeleteUser(u.id, u.name)}
-                                    >
-                                      Delete
-                                    </button>
+                                  {u.role !== 'ADMIN' && (
+                                    <>
+                                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditingUser({ ...u })}>
+                                        Edit
+                                      </button>
+                                      {u.id !== user.id && (
+                                        <button
+                                          type="button"
+                                          className="btn btn-danger btn-sm"
+                                          onClick={() => handleDeleteUser(u.id, u.name)}
+                                        >
+                                          Delete
+                                        </button>
+                                      )}
+                                    </>
                                   )}
                                 </div>
                               </td>
@@ -744,7 +752,6 @@ export function AdminPage({ user }) {
                 <select className="form-control" value={editingUser.role} onChange={(e) => setEditingUser({ ...editingUser, role: e.target.value })}>
                   <option value="EMPLOYEE">Employee</option>
                   <option value="IT_STAFF">IT technician</option>
-                  <option value="ADMIN">Administrator</option>
                 </select>
               </div>
               <div className="form-group">
@@ -754,7 +761,7 @@ export function AdminPage({ user }) {
             </div>
 
             <div className="modal-footer" style={{ justifyContent: 'space-between' }}>
-              {editingUser.id !== user.id ? (
+              {editingUser.id !== user.id && editingUser.role !== 'ADMIN' ? (
                 <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteUser(editingUser.id, editingUser.name)}>
                   Delete account
                 </button>

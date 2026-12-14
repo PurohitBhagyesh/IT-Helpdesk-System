@@ -6,21 +6,17 @@ const { hashPassword } = require('../utils/aiClassifier');
  * Seeds default demo accounts and sample incidents when the database is empty.
  */
 async function seedDatabase() {
+  await User.deleteMany({
+    $or: [
+      { email: 'admin@helpdesk.com' },
+      { employeeIdCode: 'ADM-001' }
+    ]
+  });
+
   const existingUsers = await User.countDocuments();
   if (existingUsers > 0) return;
 
-  const [admin, staffAlex, staffSarah, empJohn, empEmily] = await User.create([
-    {
-      name: 'System Administrator',
-      email: 'admin@helpdesk.com',
-      passwordHash: hashPassword('admin123'),
-      role: 'ADMIN',
-      department: 'IT Operations',
-      companyName: 'Acme Global Technologies',
-      employeeIdCode: 'ADM-001',
-      designation: 'IT Operations Lead',
-      phone: '+1 (800) 555-0100'
-    },
+  const [staffAlex, staffSarah, empJohn, empEmily] = await User.create([
     {
       name: 'Alex Support',
       email: 'alex.staff@helpdesk.com',
@@ -129,7 +125,7 @@ async function seedDatabase() {
     }
   ]);
 
-  console.log('Seeded initial MongoDB users (5) and sample tickets (3).');
+  console.log('Seeded initial MongoDB users (4) and sample tickets (3).');
 }
 
 module.exports = { seedDatabase };

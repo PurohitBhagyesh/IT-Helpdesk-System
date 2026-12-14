@@ -49,6 +49,12 @@ router.put('/:id', async (req, res) => {
     const { name, email, role, department, employeeIdCode, designation, experience, phone, password } = req.body;
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ success: false, message: 'User not found.' });
+    if (user.role === 'ADMIN') {
+      return res.status(403).json({ success: false, message: 'Administrator accounts cannot be edited.' });
+    }
+    if (role === 'ADMIN') {
+      return res.status(403).json({ success: false, message: 'Accounts cannot be promoted to administrator.' });
+    }
 
     if (name) user.name = String(name).trim();
     if (email) user.email = String(email).toLowerCase().trim();
@@ -69,8 +75,13 @@ router.put('/:id', async (req, res) => {
 
 router.delete('/:id', async (req, res) => {
   try {
-    const deleted = await User.findByIdAndDelete(req.params.id);
-    if (!deleted) return res.status(404).json({ success: false, message: 'User not found.' });
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ success: false, message: 'User not found.' });
+    if (user.role === 'ADMIN') {
+      return res.status(403).json({ success: false, message: 'Administrator accounts cannot be deleted.' });
+    }
+
+    await user.deleteOne();
     res.json({ success: true, message: 'User deleted.' });
   } catch (err) {
     res.status(400).json({ success: false, message: 'Failed to delete user.' });

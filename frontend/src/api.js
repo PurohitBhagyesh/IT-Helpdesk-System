@@ -40,19 +40,25 @@ function classifyLocally(description = '') {
 }
 
 async function getSeedUsers() {
+  const protectedAccountFilter = (users) => users.filter(u =>
+    u.employeeIdCode !== 'ADM-001' &&
+    String(u.email || '').toLowerCase() !== 'admin@helpdesk.com'
+  );
+
   const fromDb = await idbGetCollection('users');
   if (fromDb && fromDb.length > 0) {
-    localStorage.setItem('mern_demo_users', JSON.stringify(fromDb));
-    return fromDb;
+    const users = protectedAccountFilter(fromDb);
+    localStorage.setItem('mern_demo_users', JSON.stringify(users));
+    await idbSetCollection('users', users);
+    return users;
   }
   const stored = localStorage.getItem('mern_demo_users');
   if (stored) {
-    const parsed = JSON.parse(stored);
+    const parsed = protectedAccountFilter(JSON.parse(stored));
     await idbSetCollection('users', parsed);
     return parsed;
   }
   const seed = [
-    { id: 'u1', name: 'System Administrator', email: 'admin@helpdesk.com', password: 'admin123', role: 'ADMIN', department: 'IT Operations', companyName: 'Acme Global Technologies', employeeIdCode: 'ADM-001' },
     { id: 'u2', name: 'Alex Support', email: 'alex.staff@helpdesk.com', password: 'staff123', role: 'IT_STAFF', department: 'IT Support Team', companyName: 'Acme Global Technologies', employeeIdCode: 'TECH-201', experience: '5 Years' },
     { id: 'u3', name: 'Sarah Engineer', email: 'sarah.staff@helpdesk.com', password: 'staff123', role: 'IT_STAFF', department: 'Network Operations', companyName: 'Acme Global Technologies', employeeIdCode: 'TECH-202', experience: '7 Years' },
     { id: 'u4', name: 'John Doe', email: 'john.doe@company.com', password: 'employee123', role: 'EMPLOYEE', department: 'Engineering', companyName: 'Acme Global Technologies', employeeIdCode: 'EMP-101' },
@@ -401,6 +407,7 @@ export const api = {
       const users = await getSeedUsers();
       const idx = users.findIndex(u => u.id === id);
       if (idx !== -1) {
+        if (users[idx].role === 'ADMIN') throw new Error('Administrator accounts cannot be edited.');
         users[idx] = { ...users[idx], ...payload };
         await saveUsers(users);
       }
@@ -412,7 +419,10 @@ export const api = {
     try {
       return await request(`/users/${id}`, { method: 'DELETE' });
     } catch {
-      const users = (await getSeedUsers()).filter(u => u.id !== id);
+      const allUsers = await getSeedUsers();
+      const target = allUsers.find(u => u.id === id);
+      if (target?.role === 'ADMIN') throw new Error('Administrator accounts cannot be deleted.');
+      const users = allUsers.filter(u => u.id !== id);
       await saveUsers(users);
       return { success: true };
     }
