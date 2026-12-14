@@ -208,7 +208,7 @@ export function AdminPage({ user }) {
     <div>
       <div className="page-header">
         <div>
-          <h2>Operations Overview</h2>
+          <h2>Admin Dashboard</h2>
           <p className="page-subtitle">Monitor incident metrics, manage team accounts, and resolve incoming enquiries.</p>
         </div>
 

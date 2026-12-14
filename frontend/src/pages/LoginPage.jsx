@@ -36,7 +36,7 @@ const DEMO_ACCOUNTS = {
     roleLabel: 'Administrator',
     email: 'admin@helpdesk.com',
     pass: 'admin123',
-    description: 'Opens the Admin Console with KPI charts, user provisioning, and enquiry mailbox.'
+    description: 'Opens the Admin Dashboard with KPI charts, user provisioning, and enquiry mailbox.'
   }
 };
 
@@ -202,7 +202,7 @@ export function LoginPage({ onLogin }) {
         department: regDept,
         companyName: regCompany.trim()
       });
-      setSuccessMsg(`Organization "${regCompany.trim()}" enrolled. Signing in to Admin Console...`);
+      setSuccessMsg(`Organization "${regCompany.trim()}" enrolled. Signing in to Admin Dashboard...`);
       setTimeout(() => {
         onLogin(res.user);
         navigate(getHomePath(res.user.role));
@@ -351,7 +351,7 @@ export function LoginPage({ onLogin }) {
                 </div>
 
                 <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
-                  {loading ? 'Signing in...' : (portal === 'admin' ? 'Sign in to Admin Console' : 'Sign in')}
+                  {loading ? 'Signing in...' : (portal === 'admin' ? 'Sign in to Admin Dashboard' : 'Sign in')}
                 </button>
               </form>
 
