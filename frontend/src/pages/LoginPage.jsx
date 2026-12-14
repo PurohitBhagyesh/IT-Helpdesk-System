@@ -8,18 +8,17 @@ export function LoginPage({ onLogin }) {
 
   // Top portal mode: 'workforce' (Employee / IT Staff) or 'admin'
   const [portal, setPortal] = useState('workforce');
-  // Sub-mode: 'signin' or 'signup'
-  const [subMode, setSubMode] = useState('signin');
+  // Sub-mode (used on Administrator tab): 'signin' or 'signup'
+  const [adminSubMode, setAdminSubMode] = useState('signin');
 
   // Sign-in fields
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  // Sign-up fields
+  // Admin sign-up fields
   const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
-  const [regRole, setRegRole] = useState('EMPLOYEE');
   const [regDept, setRegDept] = useState('');
   const [regCompany, setRegCompany] = useState('Acme Global Technologies');
 
@@ -28,14 +27,14 @@ export function LoginPage({ onLogin }) {
 
   function switchPortal(nextPortal) {
     setPortal(nextPortal);
-    setSubMode('signin');
+    setAdminSubMode('signin');
     setEmail('');
     setPassword('');
     setError('');
   }
 
-  function switchSubMode(nextMode) {
-    setSubMode(nextMode);
+  function switchAdminSubMode(nextMode) {
+    setAdminSubMode(nextMode);
     setError('');
   }
 
@@ -65,18 +64,17 @@ export function LoginPage({ onLogin }) {
     }
   }
 
-  async function handleSignUp(e) {
+  async function handleAdminSignUp(e) {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      const roleToCreate = portal === 'admin' ? 'ADMIN' : regRole;
       const res = await api.register({
         name: regName,
         email: regEmail,
         password: regPassword,
-        role: roleToCreate,
-        department: regDept || (roleToCreate === 'ADMIN' ? 'IT Operations' : 'Engineering'),
+        role: 'ADMIN',
+        department: regDept || 'IT Operations',
         companyName: regCompany || 'Acme Global Technologies'
       });
       onLogin(res.user);
@@ -87,6 +85,8 @@ export function LoginPage({ onLogin }) {
       setLoading(false);
     }
   }
+
+  const showAdminSignUp = portal === 'admin' && adminSubMode === 'signup';
 
   return (
     <div className="auth-split">
@@ -163,27 +163,29 @@ export function LoginPage({ onLogin }) {
             </button>
           </div>
 
-          {/* Sub Switcher: Sign In vs Sign Up */}
-          <div className="segmented segmented-full" role="tablist" aria-label="Auth mode">
-            <button
-              type="button"
-              className={`segmented-tab ${subMode === 'signin' ? 'active' : ''}`}
-              onClick={() => switchSubMode('signin')}
-            >
-              {portal === 'admin' ? 'Admin sign in' : 'Sign in'}
-            </button>
-            <button
-              type="button"
-              className={`segmented-tab ${subMode === 'signup' ? 'active' : ''}`}
-              onClick={() => switchSubMode('signup')}
-            >
-              {portal === 'admin' ? 'Admin sign up' : 'Sign up'}
-            </button>
-          </div>
+          {/* Sub Switcher shown only on Administrator tab */}
+          {portal === 'admin' && (
+            <div className="segmented segmented-full" role="tablist" aria-label="Administrator auth mode">
+              <button
+                type="button"
+                className={`segmented-tab ${adminSubMode === 'signin' ? 'active' : ''}`}
+                onClick={() => switchAdminSubMode('signin')}
+              >
+                Admin sign in
+              </button>
+              <button
+                type="button"
+                className={`segmented-tab ${adminSubMode === 'signup' ? 'active' : ''}`}
+                onClick={() => switchAdminSubMode('signup')}
+              >
+                Admin sign up
+              </button>
+            </div>
+          )}
 
           {error && <div className="alert-banner is-error">{error}</div>}
 
-          {subMode === 'signin' ? (
+          {!showAdminSignUp ? (
             <div>
               <div style={{ marginBottom: 20 }}>
                 <h2 style={{ fontSize: 20, marginBottom: 4 }}>
@@ -251,39 +253,13 @@ export function LoginPage({ onLogin }) {
           ) : (
             <div>
               <div style={{ marginBottom: 20 }}>
-                <h2 style={{ fontSize: 20, marginBottom: 4 }}>
-                  {portal === 'admin' ? 'Administrator sign up' : 'Create account'}
-                </h2>
+                <h2 style={{ fontSize: 20, marginBottom: 4 }}>Administrator sign up</h2>
                 <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                  {portal === 'admin'
-                    ? 'Register an organization administrator account'
-                    : 'Choose Employee or IT technician to register'}
+                  Register an organization administrator account
                 </p>
               </div>
 
-              <form onSubmit={handleSignUp}>
-                {portal === 'workforce' && (
-                  <div className="form-group">
-                    <label>Account type</label>
-                    <div className="form-row-2">
-                      <button
-                        type="button"
-                        className={`btn btn-sm ${regRole === 'EMPLOYEE' ? 'btn-primary' : 'btn-secondary'}`}
-                        onClick={() => setRegRole('EMPLOYEE')}
-                      >
-                        Employee
-                      </button>
-                      <button
-                        type="button"
-                        className={`btn btn-sm ${regRole === 'IT_STAFF' ? 'btn-primary' : 'btn-secondary'}`}
-                        onClick={() => setRegRole('IT_STAFF')}
-                      >
-                        IT technician
-                      </button>
-                    </div>
-                  </div>
-                )}
-
+              <form onSubmit={handleAdminSignUp}>
                 <div className="form-group">
                   <label htmlFor="reg-name">Full name</label>
                   <input
@@ -297,20 +273,18 @@ export function LoginPage({ onLogin }) {
                   />
                 </div>
 
-                {portal === 'admin' && (
-                  <div className="form-group">
-                    <label htmlFor="reg-company">Organization name</label>
-                    <input
-                      id="reg-company"
-                      type="text"
-                      className="form-control"
-                      value={regCompany}
-                      onChange={(e) => setRegCompany(e.target.value)}
-                      placeholder="Acme Global Technologies"
-                      required
-                    />
-                  </div>
-                )}
+                <div className="form-group">
+                  <label htmlFor="reg-company">Organization name</label>
+                  <input
+                    id="reg-company"
+                    type="text"
+                    className="form-control"
+                    value={regCompany}
+                    onChange={(e) => setRegCompany(e.target.value)}
+                    placeholder="Acme Global Technologies"
+                    required
+                  />
+                </div>
 
                 <div className="form-row-2">
                   <div className="form-group">
@@ -321,7 +295,7 @@ export function LoginPage({ onLogin }) {
                       className="form-control"
                       value={regEmail}
                       onChange={(e) => setRegEmail(e.target.value)}
-                      placeholder="name@company.com"
+                      placeholder="admin@company.com"
                       required
                     />
                   </div>
@@ -333,7 +307,7 @@ export function LoginPage({ onLogin }) {
                       className="form-control"
                       value={regDept}
                       onChange={(e) => setRegDept(e.target.value)}
-                      placeholder={portal === 'admin' ? 'IT Operations' : 'Engineering'}
+                      placeholder="IT Operations"
                     />
                   </div>
                 </div>
@@ -353,7 +327,7 @@ export function LoginPage({ onLogin }) {
                 </div>
 
                 <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
-                  {loading ? 'Creating account...' : (portal === 'admin' ? 'Create admin account' : 'Create account')}
+                  {loading ? 'Creating account...' : 'Create admin account'}
                 </button>
               </form>
             </div>
