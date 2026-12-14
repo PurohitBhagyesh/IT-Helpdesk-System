@@ -9,7 +9,7 @@ const enquirySchema = new mongoose.Schema(
     employeeIdCode: { type: String, default: '', trim: true },
     subject: { type: String, required: true, trim: true, maxlength: 200 },
     message: { type: String, required: true, trim: true, maxlength: 2000 },
-    status: { type: String, enum: ['PENDING', 'RESOLVED'], default: 'PENDING' }
+    status: { type: String, enum: ['PENDING', 'MARKED', 'RESOLVED'], default: 'PENDING' }
   },
   { timestamps: true }
 );

@@ -65,6 +65,7 @@ export function AdminPage({ user }) {
   // Edit user modal state
   const [editingUser, setEditingUser] = useState(null);
   const [savingUser, setSavingUser] = useState(false);
+  const [selectedEnquiry, setSelectedEnquiry] = useState(null);
 
   async function refreshAll() {
     setError('');
@@ -146,14 +147,17 @@ export function AdminPage({ user }) {
     }
   }
 
-  async function handleResolveEnquiry(id) {
+  async function handleMarkEnquiry(id) {
     setError('');
     try {
-      await api.updateEnquiryStatus(id, 'RESOLVED');
-      setAlert('Enquiry marked as resolved.');
+      const updated = await api.updateEnquiryStatus(id, 'MARKED');
+      setAlert('Enquiry marked.');
+      if (selectedEnquiry && selectedEnquiry._id === id) {
+        setSelectedEnquiry(updated || { ...selectedEnquiry, status: 'MARKED' });
+      }
       await refreshAll();
     } catch (err) {
-      setError(err.message || 'Failed to resolve enquiry.');
+      setError(err.message || 'Failed to mark enquiry.');
     }
   }
 
@@ -194,6 +198,9 @@ export function AdminPage({ user }) {
 
   const filteredEnquiries = useMemo(() => {
     if (enquiryFilter === 'ALL') return enquiries;
+    if (enquiryFilter === 'MARKED') {
+      return enquiries.filter((e) => e.status === 'MARKED' || e.status === 'RESOLVED');
+    }
     return enquiries.filter((e) => e.status === enquiryFilter);
   }, [enquiries, enquiryFilter]);
 
@@ -579,7 +586,7 @@ export function AdminPage({ user }) {
               {[
                 { id: 'ALL', label: 'All' },
                 { id: 'PENDING', label: 'Pending' },
-                { id: 'RESOLVED', label: 'Resolved' }
+                { id: 'MARKED', label: 'Marked' }
               ].map((f) => (
                 <button
                   key={f.id}
@@ -616,36 +623,102 @@ export function AdminPage({ user }) {
                     </td>
                   </tr>
                 ) : (
-                  filteredEnquiries.map((e) => (
-                    <tr key={e._id}>
-                      <td><span className="code-chip">{e.employeeIdCode || 'ID'}</span></td>
-                      <td>
-                        <div style={{ fontWeight: 500 }}>{e.senderName}</div>
-                        <div className="mono" style={{ fontSize: 12, color: 'var(--text-muted)' }}>{e.senderEmail}</div>
-                      </td>
-                      <td style={{ fontWeight: 500 }}>{e.subject}</td>
-                      <td style={{ color: 'var(--text-secondary)' }}>{e.message}</td>
-                      <td>
-                        <span className={`status-badge ${e.status === 'RESOLVED' ? 'badge-resolved' : 'badge-inprogress'}`}>
-                          {e.status === 'RESOLVED' ? 'Resolved' : 'Pending'}
-                        </span>
-                      </td>
-                      <td className="text-right">
-                        {e.status === 'PENDING' ? (
-                          <button type="button" className="btn btn-primary btn-sm" onClick={() => handleResolveEnquiry(e._id)}>
-                            Resolve
+                  filteredEnquiries.map((e) => {
+                    const isMarked = e.status === 'MARKED' || e.status === 'RESOLVED';
+                    return (
+                      <tr key={e._id}>
+                        <td><span className="code-chip">{e.employeeIdCode || 'ID'}</span></td>
+                        <td>
+                          <div style={{ fontWeight: 500 }}>{e.senderName}</div>
+                          <div className="mono" style={{ fontSize: 12, color: 'var(--text-muted)' }}>{e.senderEmail}</div>
+                        </td>
+                        <td style={{ fontWeight: 500 }}>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedEnquiry(e)}
+                            style={{
+                              background: 'none',
+                              border: 'none',
+                              padding: 0,
+                              color: 'var(--text-primary)',
+                              fontWeight: 500,
+                              textAlign: 'left',
+                              cursor: 'pointer'
+                            }}
+                          >
+                            {e.subject}
                           </button>
-                        ) : (
-                          <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>Resolved</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))
+                        </td>
+                        <td style={{ color: 'var(--text-secondary)', maxWidth: 280 }}>
+                          <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {e.message}
+                          </div>
+                        </td>
+                        <td>
+                          <span className={`status-badge ${isMarked ? 'badge-resolved' : 'badge-inprogress'}`}>
+                            {isMarked ? 'Marked' : 'Pending'}
+                          </span>
+                        </td>
+                        <td className="text-right">
+                          <div className="flex-end">
+                            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setSelectedEnquiry(e)}>
+                              View
+                            </button>
+                            {!isMarked ? (
+                              <button type="button" className="btn btn-primary btn-sm" onClick={() => handleMarkEnquiry(e._id)}>
+                                Mark
+                              </button>
+                            ) : (
+                              <span style={{ color: 'var(--text-muted)', fontSize: 12, alignSelf: 'center', padding: '0 4px' }}>Marked</span>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
           </div>
         </div>
+      )}
+
+      {selectedEnquiry && (
+        <Modal
+          title={selectedEnquiry.subject}
+          subtitle={`From ${selectedEnquiry.senderName} (${selectedEnquiry.senderEmail})`}
+          onClose={() => setSelectedEnquiry(null)}
+        >
+          <div className="meta-list" style={{ marginBottom: 18 }}>
+            <div className="meta-row"><span>ID code</span><strong className="mono">{selectedEnquiry.employeeIdCode || 'ID'}</strong></div>
+            <div className="meta-row"><span>Role</span><strong>{selectedEnquiry.senderRole || 'EMPLOYEE'}</strong></div>
+            <div className="meta-row">
+              <span>Status</span>
+              <span className={`status-badge ${(selectedEnquiry.status === 'MARKED' || selectedEnquiry.status === 'RESOLVED') ? 'badge-resolved' : 'badge-inprogress'}`}>
+                {(selectedEnquiry.status === 'MARKED' || selectedEnquiry.status === 'RESOLVED') ? 'Marked' : 'Pending'}
+              </span>
+            </div>
+            {selectedEnquiry.createdAt && (
+              <div className="meta-row"><span>Sent</span><strong className="tabular">{new Date(selectedEnquiry.createdAt).toLocaleString()}</strong></div>
+            )}
+          </div>
+
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label>Full message</label>
+            <div className="triage-output" style={{ whiteSpace: 'pre-line', color: 'var(--text-primary)' }}>
+              {selectedEnquiry.message}
+            </div>
+          </div>
+
+          <div className="modal-footer">
+            <button type="button" className="btn btn-secondary" onClick={() => setSelectedEnquiry(null)}>Close</button>
+            {selectedEnquiry.status === 'PENDING' && (
+              <button type="button" className="btn btn-primary" onClick={() => handleMarkEnquiry(selectedEnquiry._id)}>
+                Mark
+              </button>
+            )}
+          </div>
+        </Modal>
       )}
 
       {editingUser && (

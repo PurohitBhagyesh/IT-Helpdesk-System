@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { BrandLogo } from './BrandLogo';
@@ -20,6 +20,43 @@ export function Layout({ user, onLogout }) {
   const [feedback, setFeedback] = useState('');
   const [enquiryError, setEnquiryError] = useState('');
   const [sending, setSending] = useState(false);
+  const [myEnquiries, setMyEnquiries] = useState([]);
+  const [dismissedIds, setDismissedIds] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('dismissed_marked_enquiries') || '[]');
+    } catch {
+      return [];
+    }
+  });
+
+  async function loadMyEnquiries() {
+    if (!user || user.role === 'ADMIN') return;
+    try {
+      const all = await api.getEnquiries();
+      const mine = (all || []).filter(
+        (item) =>
+          item.senderId === user.id ||
+          (item.senderEmail && user.email && item.senderEmail.toLowerCase() === user.email.toLowerCase())
+      );
+      setMyEnquiries(mine);
+    } catch {
+      // Ignore silent background check errors
+    }
+  }
+
+  useEffect(() => {
+    loadMyEnquiries();
+  }, [user?.id, location.pathname, contactOpen]);
+
+  function dismissNotification(id) {
+    const next = [...dismissedIds, id];
+    setDismissedIds(next);
+    localStorage.setItem('dismissed_marked_enquiries', JSON.stringify(next));
+  }
+
+  const markedNotifications = myEnquiries.filter(
+    (e) => (e.status === 'MARKED' || e.status === 'RESOLVED') && !dismissedIds.includes(e._id)
+  );
 
   async function handleSendEnquiry(e) {
     e.preventDefault();
@@ -41,6 +78,7 @@ export function Layout({ user, onLogout }) {
         message: message.trim()
       });
       setFeedback('Message sent to administrator.');
+      await loadMyEnquiries();
       setTimeout(() => {
         setFeedback('');
         setSubject('');
@@ -103,6 +141,25 @@ export function Layout({ user, onLogout }) {
       </nav>
 
       <main className="app-shell">
+        {markedNotifications.map((n) => (
+          <div
+            key={n._id}
+            className="alert-banner is-success"
+            role="status"
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}
+          >
+            <span>
+              Your message <strong>&ldquo;{n.subject}&rdquo;</strong> was marked by the administrator.
+            </span>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => dismissNotification(n._id)}
+            >
+              Dismiss
+            </button>
+          </div>
+        ))}
         <div className="page-enter" key={location.pathname}>
           <Outlet />
         </div>
@@ -165,6 +222,27 @@ export function Layout({ user, onLogout }) {
               </button>
             </div>
           </form>
+
+          {myEnquiries.length > 0 && (
+            <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--border-hairline)' }}>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 10 }}>
+                Your sent messages
+              </div>
+              <div className="meta-list">
+                {myEnquiries.slice(0, 5).map((item) => {
+                  const isMarked = item.status === 'MARKED' || item.status === 'RESOLVED';
+                  return (
+                    <div key={item._id} className="meta-row">
+                      <span style={{ color: 'var(--text-primary)' }}>{item.subject}</span>
+                      <span className={`status-badge ${isMarked ? 'badge-resolved' : 'badge-inprogress'}`}>
+                        {isMarked ? 'Marked' : 'Pending'}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </Modal>
       )}
     </div>

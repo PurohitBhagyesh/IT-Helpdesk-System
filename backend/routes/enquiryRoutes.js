@@ -38,7 +38,8 @@ router.post('/', async (req, res) => {
 
 router.put('/:id/status', async (req, res) => {
   try {
-    const status = req.body.status === 'RESOLVED' ? 'RESOLVED' : 'PENDING';
+    const requested = String(req.body.status || '').toUpperCase();
+    const status = (requested === 'MARKED' || requested === 'RESOLVED') ? 'MARKED' : 'PENDING';
     const updated = await Enquiry.findByIdAndUpdate(
       req.params.id,
       { status },
