@@ -361,11 +361,14 @@ a:hover {
 .nav-actions {
   display: flex;
   align-items: center;
+  margin-left: auto;
   gap: 10px;
 }
 
 .account-menu-wrap {
   position: relative;
+  display: flex;
+  justify-content: flex-end;
 }
 
 .account-menu-toggle {
@@ -1088,9 +1091,18 @@ textarea.form-control {
 }
 
 .mailbox-code-chip {
-  background-color: var(--bg-raised);
-  border-color: var(--border-hover);
+  min-width: 78px;
+  justify-content: center;
+  background-color: #202126;
+  border-color: rgba(255, 255, 255, 0.14);
   color: var(--text-primary);
+}
+
+.mailbox-table th:first-child,
+.mailbox-table td:first-child {
+  width: 112px;
+  text-align: center;
+  vertical-align: middle;
 }
 
 /* Triage Summary Box (Ticket Details) */
@@ -1799,6 +1811,13 @@ textarea.form-control {
   .data-table td:first-child { padding-left: 16px; }
   .data-table th:last-child,
   .data-table td:last-child { padding-right: 16px; }
+  .mailbox-table {
+    min-width: 760px;
+  }
+  .mailbox-table th:first-child,
+  .mailbox-table td:first-child {
+    width: 104px;
+  }
   .chat-container { padding: 12px; max-height: 300px; }
   .chat-bubble { max-width: 92%; padding: 10px 12px; }
   .chat-compose-form .btn { width: 100%; }

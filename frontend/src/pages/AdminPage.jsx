@@ -342,7 +342,7 @@ export function AdminPage({ user }) {
             </div>
 
             <div className="table-responsive">
-              <table className="data-table">
+              <table className="data-table mailbox-table">
                 <thead>
                   <tr>
                     <th>ID</th>
