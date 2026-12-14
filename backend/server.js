@@ -34,7 +34,8 @@ async function startServer() {
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start server:', err);
+startServer().catch(() => {
+  // Driver errors can contain credentials or connection details.
+  console.error('Startup failed. Check database configuration and availability.');
   process.exit(1);
 });
