@@ -394,7 +394,7 @@ export function AdminPage({ user }) {
       {tab === 'users' && (
         <div>
           <div className="row g-4 align-items-start">
-            <div className="col-12 col-lg-5">
+            <div className="col-12 col-xl-4">
               <div className="card">
                 <div className="card-header">
                   <div>
@@ -464,7 +464,7 @@ export function AdminPage({ user }) {
               </div>
             </div>
 
-            <div className="col-12 col-lg-7">
+            <div className="col-12 col-xl-8">
               <div className="card card-flush">
                 <div className="card-header">
                   <div>
@@ -478,7 +478,7 @@ export function AdminPage({ user }) {
                   <input
                     type="search"
                     className="form-control filter-search"
-                    placeholder="Search by name, email, or code..."
+                    placeholder="Search name, email, or code..."
                     value={userSearch}
                     onChange={(e) => setUserSearch(e.target.value)}
                     aria-label="Search user directory"
@@ -503,11 +503,11 @@ export function AdminPage({ user }) {
                 </div>
 
                 <div className="table-responsive">
-                  <table className="data-table">
+                  <table className="data-table user-directory-table">
                     <thead>
                       <tr>
                         <th>Code</th>
-                        <th>Name</th>
+                        <th>User</th>
                         <th>Role</th>
                         <th>Department</th>
                         <th className="text-right">Action</th>
@@ -524,33 +524,36 @@ export function AdminPage({ user }) {
                           </td>
                         </tr>
                       ) : (
-                        filteredUsers.map((u) => (
-                          <tr key={u.id}>
-                            <td><span className="code-chip">{u.employeeIdCode || 'ID'}</span></td>
-                            <td>
-                              <div style={{ fontWeight: 500 }}>{u.name}</div>
-                              <div className="mono" style={{ fontSize: 12, color: 'var(--text-muted)' }}>{u.email}</div>
-                            </td>
-                            <td><span className="meta-tag">{u.role}</span></td>
-                            <td>{u.department}</td>
-                            <td className="text-right">
-                              <div className="flex-end">
-                                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditingUser({ ...u })}>
-                                  Edit
-                                </button>
-                                {u.id !== user.id && (
-                                  <button
-                                    type="button"
-                                    className="btn btn-danger btn-sm"
-                                    onClick={() => handleDeleteUser(u.id, u.name)}
-                                  >
-                                    Delete
+                        filteredUsers.map((u) => {
+                          const roleLabel = u.role === 'IT_STAFF' ? 'IT Staff' : (u.role === 'ADMIN' ? 'Admin' : 'Employee');
+                          return (
+                            <tr key={u.id}>
+                              <td style={{ whiteSpace: 'nowrap' }}><span className="code-chip">{u.employeeIdCode || 'ID'}</span></td>
+                              <td>
+                                <div className="user-cell-name">{u.name}</div>
+                                <div className="mono user-cell-email">{u.email}</div>
+                              </td>
+                              <td style={{ whiteSpace: 'nowrap' }}><span className="meta-tag">{roleLabel}</span></td>
+                              <td>{u.department || 'General'}</td>
+                              <td className="text-right">
+                                <div className="flex-end">
+                                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditingUser({ ...u })}>
+                                    Edit
                                   </button>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        ))
+                                  {u.id !== user.id && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-danger btn-sm"
+                                      onClick={() => handleDeleteUser(u.id, u.name)}
+                                    >
+                                      Delete
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
                       )}
                     </tbody>
                   </table>
