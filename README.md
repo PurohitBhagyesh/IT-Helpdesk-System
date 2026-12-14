@@ -2,7 +2,8 @@
 
 A minimal, full-stack **MERN** IT incident intake, rule-based triage, and ticket management platform built with **HTML5**, **CSS3**, **Bootstrap 5**, **JavaScript**, **React.js**, **Node.js**, **Express.js**, and **MongoDB**.
 
-Live Frontend (Vercel): https://ai-it-helpdesk-mern.vercel.app/
+Live Frontend: https://aiithelpdesksystem.devs.surf/ (Vercel: https://ai-it-helpdesk-mern.vercel.app/)  
+Backend API: https://ai-it-helpdesk-api.onrender.com/api/health
 
 ---
 
