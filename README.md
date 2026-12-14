@@ -1,113 +1,85 @@
 # AI-Based IT Support & Helpdesk System
 
-A web-based IT incident intake, rule-based triage, and ticket management platform available in two editions inside this repository:
+A minimal, full-stack **MERN** IT incident intake, rule-based triage, and ticket management platform built with **HTML5**, **CSS3**, **Bootstrap 5**, **JavaScript**, **React.js**, **Node.js**, **Express.js**, and **MongoDB**.
 
-1. **Spring Boot 3 (Java 17) + Vanilla HTML/CSS/JS** (root `backend/` & `frontend/`) — Minor Project (`DI05000341`)
-2. **MERN Stack (MongoDB, Express.js, React 18, Node.js, Bootstrap 5)** (`mern-edition/`) — Skill-Based Training (`DI05000011`)
-
-Live Minor Project Frontend (GitHub Pages): https://purohitbhagyesh.github.io/ai-it-helpdesk-system/  
-Live MERN Stack Frontend (Vercel): https://ai-it-helpdesk-mern.vercel.app/
+Live Frontend (Vercel): https://ai-it-helpdesk-mern.vercel.app/
 
 ---
 
-## Overview
+## Tech Stack
 
-Employees submit hardware, network, software, and access issues through one portal. A server-side lexical rule engine classifies the category (`NETWORK`, `HARDWARE`, `SOFTWARE`, `ACCESS`), recommends a priority (`LOW`, `MEDIUM`, `HIGH`), and suggests initial troubleshooting steps before an IT technician claims and resolves the ticket.
-
-### Core Features
-
-- **Role-Based Workspaces:** Dedicated views for **Employees** (`employee-dashboard.html`), **IT Technicians** (`staff-dashboard.html`), **Administrators** (`admin-dashboard.html`), and **Incident Threads** (`ticket-details.html`).
-- **Rule-Based AI Triage:** Real-time classification and troubleshooting advice via `POST /api/tickets/analyze` (`KeywordClassifier` + `SolutionAdvisor`).
-- **Ticket Lifecycle Management:** Claim tickets (`IN_PROGRESS`), decline/re-route back to the queue with a logged note (`OPEN`), exchange messages, and close with resolution notes (`RESOLVED` / `CLOSED`).
-- **Admin Governance & Analytics:** Incident counts, category/priority breakdown, user account provisioning and inline editing (`EMPLOYEE`, `IT_STAFF`, `ADMIN`), and an administrator enquiry mailbox.
-- **Organization Onboarding:** Multi-step organization registration and 6-digit verification flow (`EnterpriseController`).
-- **Dynamic API Endpoint & Static Fallback:** Supports connecting the GitHub Pages frontend to a live backend (`http://localhost:8080/api`, Render, Railway, or Cloudflare Tunnel) and includes a `localStorage` demo fallback for static previews.
+| Layer | Technologies | Role |
+| :--- | :--- | :--- |
+| **Frontend** | HTML5, CSS3, Bootstrap 5, JavaScript, React 18, React Router | Master Page layout (`Layout.jsx`), responsive grid, role-based dashboards |
+| **Backend** | Node.js, Express.js | REST APIs for auth, ticket lifecycle, lexical triage, users, enquiries, stats |
+| **Database** | MongoDB, Mongoose ODM | `User`, `Ticket`, and `Enquiry` schemas (`MONGO_URI` or embedded `MongoMemoryServer`) |
 
 ---
 
-## System Architecture
+## Core Features
 
-```
-Client (HTML5 / CSS3 / Modular ES6+ JS)
-        |
-        |  HTTP / JSON (REST API)
-        v
-Spring Boot 3 Backend (Java 17)
-  ├── Controllers   Auth, Ticket, User, Enquiry, Enterprise, Admin, Health
-  ├── Services      Business logic, AI lexical triage, input sanitization
-  ├── Security      SHA-256 password hashing, IP rate limiter, XSS filter, security headers
-  └── Repositories  Spring Data JPA (H2 in-memory dev / MySQL 8 production)
-```
+- **Employee Workspace:** Submit IT issues with live rule-based classification (`NETWORK`, `HARDWARE`, `SOFTWARE`, `ACCESS`), priority scoring, and troubleshooting steps.
+- **IT Technician Queue:** Claim unassigned tickets (`IN_PROGRESS`), re-route back to the queue with a logged note, reply in the ticket thread, and close with resolution notes (`RESOLVED`).
+- **Administrator Console:** Monitor ticket statistics and category/priority distribution, manage users (`EMPLOYEE`, `IT_STAFF`, `ADMIN`), and resolve incoming enquiries.
 
 ---
 
-## Default Demo Accounts
+## Demo Accounts
 
-| Role | Email | Password | Dashboard |
-| :--- | :--- | :--- | :--- |
-| Administrator | `admin@helpdesk.com` | `admin123` | `admin-dashboard.html` |
-| IT Technician | `alex.staff@helpdesk.com` | `staff123` | `staff-dashboard.html` |
-| IT Technician | `sarah.staff@helpdesk.com` | `staff123` | `staff-dashboard.html` |
-| Employee | `john.doe@company.com` | `employee123` | `employee-dashboard.html` |
-| Employee | `emily.davis@company.com` | `employee123` | `employee-dashboard.html` |
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| Employee | `john.doe@company.com` | `employee123` |
+| IT Technician | `alex.staff@helpdesk.com` | `staff123` |
+| Administrator | `admin@helpdesk.com` | `admin123` |
 
 ---
 
 ## Local Setup
 
-### 1. Run Backend (Spring Boot 3)
+### 1. Backend (`http://localhost:5001`)
 ```bash
 cd backend
-./mvnw spring-boot:run
+npm install
+npm start
 ```
-- API Base URL: `http://localhost:8080/api`
-- H2 Console: `http://localhost:8080/h2-console` (`jdbc:h2:mem:helpdeskdb`, user `sa`, blank password)
 
-### 2. Run Frontend
+### 2. Frontend (`http://localhost:5173`)
 ```bash
 cd frontend
-python3 -m http.server 3000
-```
-- Open `http://localhost:3000/index.html`
-
-### 3. Run Backend Tests
-```bash
-cd backend
-./mvnw test
-```
-
-### 4. Docker Compose (Optional)
-```bash
-docker compose up --build -d
+npm install
+npm run dev
 ```
 
 ---
 
-## REST API Endpoints
+## Deployment (Render + MongoDB Atlas + Vercel)
 
-- **Auth & Onboarding:** `POST /api/auth/login`, `POST /api/auth/register`, `POST /api/enterprise/register`, `POST /api/enterprise/verify`, `POST /api/enterprise/provision-initial-team`
-- **Tickets & Triage:** `POST /api/tickets/analyze`, `GET /api/tickets`, `GET /api/tickets/{id}`, `POST /api/tickets`, `PUT /api/tickets/{id}/status`, `POST /api/tickets/{id}/assign`, `POST /api/tickets/{id}/reject`, `POST /api/tickets/{id}/messages`, `POST /api/tickets/{id}/resolve`
-- **Users & Admin:** `GET /api/users`, `POST /api/users`, `PUT /api/users/{id}`, `PUT /api/users/{id}/password`, `DELETE /api/users/{id}`, `GET /api/admin/stats`
-- **Enquiries:** `GET /api/enquiries`, `POST /api/enquiries`, `PUT /api/enquiries/{id}/status`
+- **Backend + Database (Render + MongoDB Atlas):** Configured in `render.yaml` (`rootDir: backend`, `npm start`). Set `MONGO_URI` to your MongoDB Atlas connection string.
+- **Frontend (Vercel):** Set **Root Directory** to `frontend` (Vite preset, `npm run build`, output `dist`, SPA rewrite in `frontend/vercel.json`) and set `VITE_API_URL` to `https://<your-render-service>.onrender.com/api`.
 
 ---
 
-## Repository Structure
+## Project Structure
 
 ```
 ai-it-helpdesk-system/
-├── backend/                  Spring Boot 3 API, JPA models, AI classifier, tests
-├── frontend/                 HTML pages, Dark Graphite CSS, modular JS controllers
-├── mern-edition/             Full-stack MERN edition (MongoDB, Express, React + Vite + Bootstrap 5)
-├── database/                 MySQL DDL schema and seed script
-├── .github/workflows/        GitHub Actions workflow for GitHub Pages
-├── ARCHITECTURE.md           System design and ER model
-├── PRD.md                    Product requirements document
-├── DEPLOYMENT.md             Cloud deployment notes
-├── render.yaml               Render backend blueprint (MERN Node/Express + MongoDB)
-└── docker-compose.yml        Full-stack container setup
+├── backend/
+│   ├── config/          MongoDB connection & initial seed data
+│   ├── models/          Mongoose schemas (User, Ticket, Enquiry)
+│   ├── routes/          Express REST API routers
+│   ├── utils/           Lexical AI classifier & SHA-256 hashing
+│   ├── package.json
+│   └── server.js
+├── frontend/
+│   ├── src/
+│   │   ├── components/  Master Page layout & status badges
+│   │   ├── pages/       Login, Employee, Staff, Admin, Ticket Details
+│   │   ├── api.js       REST client with demo fallback
+│   │   └── index.css    Dark Graphite theme over Bootstrap 5
+│   ├── index.html
+│   ├── package.json
+│   ├── vercel.json
+│   └── vite.config.js
+├── render.yaml
+└── README.md
 ```
-
-## License
-
-MIT License

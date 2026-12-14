@@ -1,6 +1,6 @@
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
-// Static-host fallback (used automatically when deployed to GitHub Pages / Vercel without a live backend)
+// Static-host fallback (used automatically when deployed to Vercel without a live backend)
 const KEYWORD_RULES = {
   NETWORK: ['wifi', 'wi-fi', 'internet', 'router', 'network', 'connection', 'vpn', 'dns', 'ethernet', 'ip', 'slow', 'bandwidth'],
   HARDWARE: ['laptop', 'keyboard', 'mouse', 'monitor', 'printer', 'screen', 'battery', 'charger', 'display', 'power', 'device', 'macbook', 'pc', 'hardware'],
