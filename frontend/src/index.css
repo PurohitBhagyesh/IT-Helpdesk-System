@@ -1557,6 +1557,8 @@ textarea.form-control {
   width: 100%;
   max-width: 520px;
   max-height: 90vh;
+  margin: 0;
+  pointer-events: auto;
   overflow-y: auto;
   background-color: var(--bg-card);
   border: 1px solid var(--border-hover);
