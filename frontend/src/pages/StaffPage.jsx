@@ -53,7 +53,7 @@ export function StaffPage({ user }) {
         <div className="col-12 col-md-4">
           <div className="stat-card h-100">
             <div className="stat-label">Unassigned queue</div>
-            <div className="stat-value is-accent">{unassigned.length}</div>
+            <div className="stat-value">{unassigned.length}</div>
             <div className="stat-note">Ready to claim</div>
           </div>
         </div>

@@ -68,7 +68,7 @@ export function EmployeePage({ user }) {
         <div className="col-12 col-sm-6 col-lg-3">
           <div className="stat-card h-100">
             <div className="stat-label">Open</div>
-            <div className="stat-value is-accent">{openCount}</div>
+            <div className="stat-value">{openCount}</div>
             <div className="stat-note">Awaiting technician</div>
           </div>
         </div>

@@ -96,8 +96,8 @@ export function TicketDetailsPage({ user }) {
           </div>
 
           {ticket.resolution && (
-            <div className="card" style={{ borderLeft: '3px solid var(--status-positive)' }}>
-              <h3 style={{ color: 'var(--status-positive)', marginBottom: 8 }}>Final technical resolution</h3>
+            <div className="card" style={{ borderLeft: '2px solid var(--border-strong)' }}>
+              <h3 style={{ marginBottom: 8 }}>Final technical resolution</h3>
               <p style={{ color: 'var(--text-primary)', whiteSpace: 'pre-line' }}>{ticket.resolution}</p>
             </div>
           )}

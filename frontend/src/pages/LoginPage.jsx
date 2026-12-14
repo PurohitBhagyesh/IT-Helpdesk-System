@@ -129,17 +129,18 @@ export function LoginPage({ onLogin }) {
 
         <div>
           <div style={{ maxWidth: 500 }}>
-            <h1 style={{ marginBottom: 12 }}>Internal IT support and incident tracking</h1>
+            <h1 style={{ marginBottom: 14 }}>Enterprise IT support and incident operations</h1>
             <p style={{ fontSize: 15, lineHeight: 1.6 }}>
-              Report technical issues, route incidents to IT technicians, and monitor operations in an interactive 3D workspace.
+              Report technical issues, coordinate IT technicians, and track resolution analytics in an executive dark workspace.
             </p>
           </div>
 
           <Hero3DSystem />
         </div>
 
-        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-          IT Helpdesk System
+        <div className="auth-left-footer">
+          <span>IT Helpdesk System</span>
+          <span>MIT License</span>
         </div>
       </div>
 

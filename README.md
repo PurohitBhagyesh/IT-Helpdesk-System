@@ -79,7 +79,7 @@ ai-it-helpdesk-system/
 │   │   ├── components/  Layout, BrandLogo, Modal, PieChart, SystemScene3D, StatusBadge
 │   │   ├── pages/       LoginPage, EmployeePage, StaffPage, AdminPage, TicketDetailsPage
 │   │   ├── api.js       REST client with local fallback
-│   │   └── index.css    Dark Graphite theme (Plus Jakarta Sans, Space Grotesk, IBM Plex Mono)
+│   │   └── index.css    Monochrome Obsidian theme (Plus Jakarta Sans, Space Grotesk, IBM Plex Mono)
 │   ├── index.html
 │   ├── package.json
 │   ├── vercel.json

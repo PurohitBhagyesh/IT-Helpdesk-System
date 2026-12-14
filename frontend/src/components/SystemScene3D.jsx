@@ -131,7 +131,7 @@ export function Floating3DWidget({ user }) {
             </div>
             <div className="meta-row">
               <span>3D Engine</span>
-              <strong style={{ color: 'var(--status-positive)' }}>Active</strong>
+              <strong>Active</strong>
             </div>
           </div>
         </div>

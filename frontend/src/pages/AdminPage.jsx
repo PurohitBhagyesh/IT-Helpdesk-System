@@ -6,10 +6,10 @@ import { PieChart } from '../components/PieChart';
 import { PriorityBadge, StatusBadge } from '../components/StatusBadge';
 
 const CATEGORY_COLORS = {
-  NETWORK: '#3b82f6',
-  HARDWARE: '#4cc38a',
-  SOFTWARE: '#eab308',
-  ACCESS: '#a855f7'
+  NETWORK: '#fafafa',
+  HARDWARE: '#b4b4bd',
+  SOFTWARE: '#71717a',
+  ACCESS: '#3f3f46'
 };
 
 const CATEGORY_LABELS = {
@@ -20,9 +20,9 @@ const CATEGORY_LABELS = {
 };
 
 const PRIORITY_COLORS = {
-  HIGH: '#e5484d',
-  MEDIUM: '#eab308',
-  LOW: '#4cc38a'
+  HIGH: '#fafafa',
+  MEDIUM: '#a1a1aa',
+  LOW: '#3f3f46'
 };
 
 const PRIORITY_LABELS = {
@@ -148,7 +148,7 @@ export function AdminPage({ user }) {
             </div>
             <div className="stat-card">
               <div className="stat-label">Open</div>
-              <div className="stat-value is-accent">{stats.open}</div>
+              <div className="stat-value">{stats.open}</div>
               <div className="stat-note">Awaiting triage</div>
             </div>
             <div className="stat-card">
@@ -408,7 +408,7 @@ export function AdminPage({ user }) {
                             Resolve
                           </button>
                         ) : (
-                          <span style={{ color: 'var(--status-positive)', fontSize: 12 }}>Resolved</span>
+                          <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>Resolved</span>
                         )}
                       </td>
                     </tr>

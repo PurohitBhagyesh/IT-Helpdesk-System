@@ -12,7 +12,7 @@ export function BrandLogo({ subtitle }) {
             stroke="currentColor"
             strokeWidth="1.5"
           />
-          <rect x="7" y="9.5" width="3" height="5" rx="0.75" fill="#3b82f6" />
+          <rect x="7" y="9.5" width="3" height="5" rx="0.75" fill="#fafafa" />
           <line
             x1="12.5"
             y1="12"
