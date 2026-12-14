@@ -6,7 +6,7 @@
 [![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=flat-square&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square)](LICENSE)
 
-A full-stack **MERN** platform for IT incident intake, automated triage, and ticket management. Employees report problems, rule-based triage classifies them, IT technicians resolve them, and administrators monitor everything from one dashboard. Built with **React**, **Node.js**, **Express**, **MongoDB**, and **Bootstrap 5**, with a responsive dark UI that works on phones, tablets, and desktops.
+A full-stack **MERN** helpdesk for reporting, triaging, and resolving IT incidents. Employees submit tickets, technicians manage the support queue, and administrators oversee tickets, accounts, and enquiries. The responsive React interface connects to an Express API backed by MongoDB.
 
 | | Link |
 | :--- | :--- |
@@ -42,12 +42,12 @@ A full-stack **MERN** platform for IT incident intake, automated triage, and tic
 ## Features
 
 - **Dual portal sign-in and company enrollment.** Separate sign-in for Employees and IT Staff and for Administrators, with password visibility toggles, inline validation, and an **Enroll your company** flow (organization name, department, live password strength checklist, and password confirmation).
-- **Automated triage.** Rule-based keyword classification assigns a category (hardware, software, network, access), a priority, and initial troubleshooting steps to every new ticket.
+- **Automatic ticket triage.** A keyword-based classifier assigns each ticket a category (hardware, software, network, or access), priority, and suggested troubleshooting steps.
 - **Employee incident desk.** Submit tickets, search and filter by status, view details, and message technicians.
 - **IT technician queue.** Filter by priority or keyword, claim open tickets, re-route with a logged reason, collaborate in the ticket thread, and close with resolution notes.
 - **Ticket lifecycle and timeline.** Every incident moves through `Open`, `In progress`, and `Resolved`, with a chronological activity timeline.
-- **Admin dashboard.** KPI cards and interactive SVG pie charts for incidents by category and by priority, an organization-wide ticket ledger, and full user management (add, edit, delete).
-- **Admin mailbox.** Employees and technicians can use **Contact administrator**; admins process enquiries, and marking one as handled notifies the sender.
+- **Admin dashboard.** KPI cards, interactive SVG charts, an organization-wide ticket ledger, and account provisioning. Administrator accounts are protected from editing and deletion.
+- **Admin mailbox.** Employees and technicians can contact the administrator. Marking an enquiry handled displays an in-app notification to its sender.
 - **Responsive dark UI.** Charcoal surfaces, minimal blue accents, smooth transitions that respect `prefers-reduced-motion`, and a right-aligned account menu on every screen size.
 - **Offline fallback.** If the API is unreachable, the frontend falls back to browser-local storage (IndexedDB mirrored to `localStorage`). This data stays in that browser and is not shared.
 
@@ -75,7 +75,7 @@ Administrator accounts cannot be edited or deleted through the application.
 
 The administrator demo account is added at startup if missing. The other demo accounts and three sample tickets are seeded when the database is empty.
 
-> **Security note:** These are public demo credentials. Remove or change them, and hide the demo account buttons on the login page, before real people use a deployment.
+> **Security warning:** These are public demo credentials. This project is a demo/starter application, not a production-ready authentication system: frontend access checks are not a substitute for server-side authorization. Do not use it with sensitive data or expose it as a production service without adding authenticated API access, server-side role checks, secure password hashing, and abuse protections.
 
 ---
 
@@ -90,7 +90,7 @@ flowchart LR
     UR[UptimeRobot] -.->|ping /api/health<br/>every 5 min| R
 ```
 
-The React app is served from Vercel's CDN on a custom subdomain. It calls the Express REST API hosted on Render, which stores data in MongoDB. A monitor pings the health endpoint so the free Render instance stays awake.
+In the hosted deployment, Vercel serves the React app on the custom domain. It calls the Express REST API on Render, which stores application data in MongoDB. An uptime monitor pings the health endpoint to reduce cold starts on Render's free plan.
 
 ---
 
@@ -122,7 +122,7 @@ The React app is served from Vercel's CDN on a custom subdomain. It calls the Ex
 ### Prerequisites
 
 - Node.js 18 or newer and npm
-- MongoDB (optional; the backend can use its embedded local database instead)
+- MongoDB (optional for local development; the backend can use its embedded local database instead)
 
 ### 1. Start the backend
 
@@ -132,7 +132,7 @@ npm ci
 npm run dev
 ```
 
-The API starts at `http://localhost:5001` with a health check at `http://localhost:5001/api/health`. On startup it seeds the demo users and sample tickets if the database is empty.
+The API starts at `http://localhost:5001`; check `http://localhost:5001/api/health` to verify it is running. On startup, the administrator demo account is created if missing. The remaining demo accounts and sample tickets are seeded only when the database is empty.
 
 To use your own MongoDB, create `backend/.env`:
 
@@ -141,7 +141,7 @@ MONGO_URI=mongodb://127.0.0.1:27017/mern_helpdesk
 PORT=5001
 ```
 
-If `MONGO_URI` is omitted, the backend tries MongoDB on the default local port and otherwise starts a persistent embedded database in `backend/localdb/`. A configured but unreachable `MONGO_URI` is treated as an error rather than silently switching databases.
+If `MONGO_URI` is omitted, the backend first tries MongoDB on the default local port, then starts an embedded MongoDB database in `backend/localdb/`. The embedded data is local to this checkout and is ignored by Git. A configured but unreachable `MONGO_URI` is treated as an error rather than silently switching databases.
 
 ### 2. Start the frontend
 
@@ -169,15 +169,28 @@ The production bundle is written to `frontend/dist/`.
 
 ## API Overview
 
-| Route | Purpose |
+| Method and route | Purpose |
 | :--- | :--- |
-| `GET /` | Simple "API is running" message |
-| `GET /api/health` | Health check (status, uptime, timestamp) |
-| `/api/auth` | Sign in and company enrollment |
-| `/api/tickets` | Create, list, update, and message on tickets |
-| `/api/users` | User accounts |
-| `/api/enquiries` | Contact administrator enquiries |
-| `/api/admin` | Dashboard statistics and management |
+| `GET /` | API status message |
+| `GET /api/health` | Health check with status, uptime, and timestamp |
+| `POST /api/auth/login` | Sign in with email and password |
+| `POST /api/auth/register` | Register an account |
+| `GET /api/tickets` | List tickets; optionally filter with `?employeeId=<id>` |
+| `POST /api/tickets/analyze` | Preview category, priority, and suggested solution |
+| `POST /api/tickets` | Create a classified ticket |
+| `GET /api/tickets/:id` | Get a ticket by database ID or ticket number |
+| `PUT /api/tickets/:id/status` | Update ticket status and/or assignment |
+| `POST /api/tickets/:id/reject` | Return an assigned ticket to the queue |
+| `POST /api/tickets/:id/messages` | Add a message to the ticket thread |
+| `POST /api/tickets/:id/resolve` | Resolve a ticket with resolution notes |
+| `GET /api/users` | List accounts |
+| `POST /api/users` | Create an account |
+| `PUT /api/users/:id` | Update a non-administrator account |
+| `DELETE /api/users/:id` | Delete a non-administrator account |
+| `GET /api/enquiries` | List enquiries |
+| `POST /api/enquiries` | Create an enquiry |
+| `PUT /api/enquiries/:id/status` | Mark an enquiry as handled or pending |
+| `GET /api/admin/stats` | Dashboard ticket totals and category/priority counts |
 
 Unknown routes return a JSON `404`: `Route not found: METHOD /path`.
 
@@ -189,7 +202,7 @@ Unknown routes return a JSON `404`: `Route not found: METHOD /path`.
 
 | Variable | Required | Description |
 | :--- | :--- | :--- |
-| `MONGO_URI` | **Yes, in production** | MongoDB connection string. Without it the backend uses a temporary local database, and **data is lost on every Render restart or redeploy**. |
+| `MONGO_URI` | **Yes, in production** | MongoDB connection string. Without it the backend uses embedded local storage; on Render's ephemeral filesystem, **data is lost on restart or redeploy**. |
 | `PORT` | No | Defaults to `5001` locally. Render sets this automatically. |
 | `FRONTEND_URL` | No | An extra origin allowed by CORS, such as a Vercel preview URL. |
 
@@ -212,8 +225,8 @@ Vite reads environment variables at build time, so **redeploy the frontend after
 ### 1. Database: MongoDB Atlas
 
 1. Create a free cluster.
-2. **Database Access:** add a user with a letters-and-numbers password and the role *Read and write to any database*.
-3. **Network Access:** add `0.0.0.0/0`, since Render's free plan has no fixed IP.
+2. **Database Access:** create a database user with a strong password and only the permissions the app needs.
+3. **Network Access:** allow the backend to reach Atlas. `0.0.0.0/0` allows connections from any IPv4 address; use it only if you cannot restrict access to your hosting provider's outbound IPs, and protect the database with strong credentials.
 4. Copy the connection string and add a database name before the `?`:
    ```
    mongodb+srv://<user>:<password>@<cluster>.mongodb.net/helpdesk?retryWrites=true&w=majority
