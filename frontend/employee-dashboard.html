@@ -3,212 +3,208 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Employee Workspace | AI IT Support</title>
+  <title>Employee Workspace | Helpdesk</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Apple Top Navigation -->
   <nav class="navbar">
-    <a href="employee-dashboard.html" class="brand">
-      <div class="brand-icon"></div>
-      <span id="nav-company-name">Helpdesk AI</span>
-    </a>
-    <div class="nav-actions">
-      <button onclick="openContactAdminModal()" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;">
-        ✉️ Contact Admin
-      </button>
-      <div class="user-profile-capsule">
-        <div class="user-avatar-circle" id="navbar-user-avatar">E</div>
-        <span id="navbar-user-name" style="font-weight: 600; font-size: 0.85rem;">Employee</span>
-        <span style="color: var(--text-secondary); font-size: 0.75rem;" id="navbar-user-code">(EMP)</span>
+    <div class="navbar-inner">
+      <a href="employee-dashboard.html" class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <span id="nav-company-name">Helpdesk</span>
+      </a>
+
+      <div class="nav-actions">
+        <button type="button" onclick="openContactAdminModal()" class="btn btn-secondary btn-sm">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Contact admin
+        </button>
+
+        <div class="user-pill">
+          <div class="user-avatar" id="navbar-user-avatar">E</div>
+          <span id="navbar-user-name">Employee</span>
+          <span class="user-code" id="navbar-user-code">EMP</span>
+        </div>
+
+        <button type="button" onclick="Auth.logout()" class="btn btn-ghost btn-sm">
+          Sign out
+        </button>
       </div>
-      <button onclick="Auth.logout()" class="btn btn-secondary btn-sm">
-        Sign Out
-      </button>
     </div>
   </nav>
 
-  <div class="container">
-    <!-- Header with Dynamic Greeting & Company Name -->
-    <div style="margin-bottom: 2rem;">
-      <div class="ai-tag" style="margin-bottom: 0.5rem; display: inline-flex;" id="employee-company-tag">Corporate Workspace</div>
-      <h2 style="font-size: 1.85rem; margin-bottom: 0.35rem;" id="employee-welcome-title">Welcome to Helpdesk</h2>
-      <p>Report technical incidents to receive real-time AI diagnostic guidance and track support tickets with your assigned IT Technician.</p>
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <div class="page-meta" id="employee-company-tag">Employee portal</div>
+        <h2 id="employee-welcome-title">Incident Desk</h2>
+        <p class="page-subtitle">Submit technical incidents for rule-based triage and track active IT support tickets.</p>
+      </div>
     </div>
 
-    <!-- Toast Notification Banner -->
-    <div id="employee-alert" style="display: none; padding: 0.85rem 1.25rem; border-radius: var(--radius-sm); font-size: 0.875rem; margin-bottom: 1.75rem;"></div>
+    <div id="employee-alert" class="alert-banner" role="alert"></div>
 
-    <!-- Apple KPI Stats Grid -->
+    <!-- Stats Row -->
     <div class="stats-grid">
-      <div class="stat-widget">
-        <div class="stat-info">
-          <h4>Total Reported</h4>
-          <div class="stat-value" id="stat-total">0</div>
-        </div>
-        <div class="stat-icon-wrapper" style="color: var(--apple-blue);">📋</div>
+      <div class="stat-card">
+        <div class="stat-label">Total reported</div>
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-note">All submitted tickets</div>
       </div>
-      <div class="stat-widget">
-        <div class="stat-info">
-          <h4>Awaiting Triage</h4>
-          <div class="stat-value" style="color: #5ac8fa;" id="stat-open">0</div>
-        </div>
-        <div class="stat-icon-wrapper" style="color: #5ac8fa;">⏳</div>
+      <div class="stat-card">
+        <div class="stat-label">Open</div>
+        <div class="stat-value is-accent" id="stat-open">0</div>
+        <div class="stat-note">Awaiting technician</div>
       </div>
-      <div class="stat-widget">
-        <div class="stat-info">
-          <h4>In Progress</h4>
-          <div class="stat-value" style="color: #ffd60a;" id="stat-progress">0</div>
-        </div>
-        <div class="stat-icon-wrapper" style="color: #ffd60a;">⚡</div>
+      <div class="stat-card">
+        <div class="stat-label">In progress</div>
+        <div class="stat-value" id="stat-progress">0</div>
+        <div class="stat-note">Active investigation</div>
       </div>
-      <div class="stat-widget">
-        <div class="stat-info">
-          <h4>Resolved</h4>
-          <div class="stat-value" style="color: #30d158;" id="stat-resolved">0</div>
-        </div>
-        <div class="stat-icon-wrapper" style="color: #30d158;">✅</div>
+      <div class="stat-card">
+        <div class="stat-label">Resolved</div>
+        <div class="stat-value" id="stat-resolved">0</div>
+        <div class="stat-note">Completed or closed</div>
       </div>
     </div>
 
-    <!-- Main Problem Reporting Studio Layout -->
+    <!-- Incident Form & Live Triage Panel -->
     <div class="grid-2col">
-      
-      <!-- Incident Submission Card -->
-      <div class="glass-card" style="padding: clamp(1.5rem, 4vw, 2.25rem);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+      <div class="card">
+        <div class="card-header">
           <div>
-            <h3 style="font-size: 1.25rem;">Report an Incident</h3>
-            <p style="font-size: 0.85rem; color: var(--text-secondary);">Describe the issue for instant diagnostic analysis and immediate triage</p>
+            <h3 class="card-title">Report an incident</h3>
+            <p class="card-subtitle">Describe the issue to classify category, priority, and initial steps</p>
           </div>
-          <span class="ai-engine-pill">AI Assisted</span>
         </div>
 
         <form id="create-ticket-form">
           <div class="form-group">
-            <label for="problem-title">Issue Summary / Title</label>
-            <input type="text" id="problem-title" class="form-control" placeholder="e.g. Wi-Fi dropping connection in Room 2B" required maxlength="150">
+            <label for="problem-title">Issue summary</label>
+            <input type="text" id="problem-title" class="form-control" placeholder="Wi-Fi dropping in Room 2B" required maxlength="150">
           </div>
 
           <div class="form-group">
-            <label for="problem-desc">Detailed Problem Description</label>
-            <textarea id="problem-desc" class="form-control" placeholder="Describe symptoms, affected apps, error codes, or troubleshooting attempted..." required maxlength="2000" rows="4"></textarea>
+            <label for="problem-desc">Description</label>
+            <textarea id="problem-desc" class="form-control" placeholder="Include symptoms, error messages, or steps already tried" required maxlength="2000" rows="4"></textarea>
           </div>
 
           <div class="form-group">
-            <label for="problem-contact">Contact Phone / Desk Location (Optional)</label>
-            <input type="text" id="problem-contact" class="form-control" placeholder="e.g. +1 555-0144 / 3rd Floor Desk 304">
+            <label for="problem-contact">Contact phone or desk location</label>
+            <input type="text" id="problem-contact" class="form-control" placeholder="Ext. 402 / 3rd Floor Desk 304">
           </div>
 
-          <button type="submit" id="submit-btn" class="btn btn-primary btn-block" style="margin-top: 0.75rem;">
-            Submit Support Ticket
+          <button type="submit" id="submit-btn" class="btn btn-primary btn-block">
+            Submit support ticket
           </button>
         </form>
       </div>
 
-      <!-- Live AI Diagnostic Advisor Studio -->
-      <div class="ai-studio-card">
-        <div class="ai-studio-header">
-          <div class="ai-engine-pill">
-            <span>✨ AI Real-Time Diagnostic</span>
+      <div class="triage-panel">
+        <div class="card-header" style="margin-bottom: 0;">
+          <div>
+            <h3 class="card-title">Live triage preview</h3>
+            <p class="card-subtitle">Automated lexical classification</p>
           </div>
-          <span class="badge badge-open">Active</span>
+          <span class="status-badge badge-open"><span class="status-dot"></span>Ready</span>
         </div>
 
-        <div class="ai-chip-group">
-          <div class="ai-chip">
-            <span style="color: var(--text-secondary);">Category:</span>
-            <strong id="ai-category" style="color: #fff;">Ready</strong>
+        <div class="triage-meta-row">
+          <div class="triage-chip">
+            <span>Category</span>
+            <strong class="mono" id="ai-category">Ready</strong>
           </div>
-          <div class="ai-chip priority-low" id="ai-priority">
-            Auto Priority
-          </div>
+          <div class="status-badge priority-low" id="ai-priority">Auto</div>
         </div>
 
-        <div style="margin-bottom: 0.5rem; font-size: 0.775rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">
-          Automated Troubleshooting Guidance:
-        </div>
-        <div class="ai-solution-terminal" id="ai-solution">
-          Type a description of your issue on the left to see live AI problem categorization and immediate troubleshooting instructions.
+        <div>
+          <label style="margin-bottom: 8px;">Suggested troubleshooting</label>
+          <div class="triage-output" id="ai-solution">
+            Start typing a problem description to inspect automated category, priority, and initial troubleshooting steps.
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- My Tickets Table -->
-    <div class="glass-card">
-      <div style="padding: 1.25rem 1.75rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--apple-glass-border); flex-wrap: wrap; gap: 0.75rem;">
+    <!-- Incident History Table -->
+    <div class="card card-flush">
+      <div class="card-header">
         <div>
-          <h3 style="font-size: 1.15rem;">My Incident History</h3>
-          <p style="font-size: 0.85rem;">Track recent support tickets and designated IT Technician</p>
+          <h3 class="card-title">My incident history</h3>
+          <p class="card-subtitle">Submitted tickets and assigned IT technician</p>
         </div>
       </div>
 
       <div class="table-responsive">
-        <table class="apple-table">
+        <table class="data-table">
           <thead>
             <tr>
               <th>ID</th>
-              <th>Incident Summary</th>
+              <th>Summary</th>
               <th>Category</th>
               <th>Priority</th>
               <th>Status</th>
-              <th>Assigned IT Technician</th>
+              <th>Assigned technician</th>
               <th>Submitted</th>
-              <th style="text-align: right;">Action</th>
+              <th class="text-right">Action</th>
             </tr>
           </thead>
-          <tbody id="my-tickets-tbody">
-            <!-- Populated by employee.js -->
-          </tbody>
+          <tbody id="my-tickets-tbody"></tbody>
         </table>
       </div>
     </div>
-  </div>
+  </main>
 
-  <!-- ========================================================================= -->
-  <!-- Cupertino Modal: Contact Admin Enquiry Form -->
-  <!-- ========================================================================= -->
-  <div class="apple-modal-overlay" id="contact-admin-modal">
-    <div class="apple-modal">
-      <div class="apple-modal-header">
+  <!-- Contact Admin Modal -->
+  <div class="modal-overlay" id="contact-admin-modal" role="dialog" aria-modal="true" aria-labelledby="contact-admin-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
         <div>
-          <h3 style="font-size: 1.25rem;">Contact Administrator</h3>
-          <span style="font-size: 0.825rem; color: var(--text-muted);" id="contact-admin-target">Direct communication channel to the IT Administrator mailbox</span>
+          <h3 id="contact-admin-title">Contact administrator</h3>
+          <p id="contact-admin-target">Send an enquiry directly to the administrator mailbox</p>
         </div>
-        <button class="apple-modal-close" onclick="closeContactAdminModal()">&times;</button>
+        <button type="button" class="modal-close" onclick="closeContactAdminModal()" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
 
       <form id="contact-admin-form">
         <div class="form-group">
-          <label>Sender Full Name</label>
-          <input type="text" id="enquiry-sender-name" class="form-control" readonly style="opacity: 0.85;">
+          <label for="enquiry-sender-name">Sender</label>
+          <input type="text" id="enquiry-sender-name" class="form-control" readonly>
         </div>
 
         <div class="form-group">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-            <label style="margin-bottom: 0;">Employee ID Code</label>
-            <button type="button" class="btn btn-outline btn-sm" onclick="toggleEditEmployeeId()" style="font-size: 0.7rem; padding: 0.15rem 0.5rem; min-height: auto;">
-              + Edit / Add Employee ID
+          <div class="form-label-row">
+            <label for="enquiry-employee-id">Employee ID code</label>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="toggleEditEmployeeId()" style="height: 24px; padding: 0 8px; font-size: 12px;">
+              Edit ID
             </button>
           </div>
-          <input type="text" id="enquiry-employee-id" class="form-control" placeholder="e.g. EMP-1050" required>
+          <input type="text" id="enquiry-employee-id" class="form-control mono" placeholder="EMP-1050" required>
         </div>
 
         <div class="form-group">
-          <label for="enquiry-subject">Enquiry Subject / Reason</label>
-          <input type="text" id="enquiry-subject" class="form-control" placeholder="e.g. Hardware upgrade request / Access escalation" required>
+          <label for="enquiry-subject">Subject</label>
+          <input type="text" id="enquiry-subject" class="form-control" placeholder="Hardware request or access escalation" required>
         </div>
 
         <div class="form-group">
-          <label for="enquiry-message">Describe Your Issue / Message</label>
-          <textarea id="enquiry-message" class="form-control" rows="4" placeholder="Provide complete details to help the Administrator evaluate your request..." required></textarea>
+          <label for="enquiry-message">Message</label>
+          <textarea id="enquiry-message" class="form-control" rows="4" placeholder="Provide details for the administrator" required></textarea>
         </div>
 
-        <div id="enquiry-feedback" style="display: none; padding: 0.75rem; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 1rem;"></div>
+        <div id="enquiry-feedback" class="alert-banner"></div>
 
-        <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.25rem;">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="closeContactAdminModal()">Cancel</button>
-          <button type="submit" id="enquiry-submit-btn" class="btn btn-primary btn-sm">Send to Admin Mailbox</button>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeContactAdminModal()">Cancel</button>
+          <button type="submit" id="enquiry-submit-btn" class="btn btn-primary">Send enquiry</button>
         </div>
       </form>
     </div>

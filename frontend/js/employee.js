@@ -1,4 +1,7 @@
-// Modal Controls for Contacting Admin
+/**
+ * Employee Workspace Controller
+ */
+
 function openContactAdminModal() {
   const user = Auth.getUser();
   if (user) {
@@ -13,13 +16,18 @@ function closeContactAdminModal() {
   const modal = document.getElementById('contact-admin-modal');
   if (modal) modal.classList.remove('active');
   const feedback = document.getElementById('enquiry-feedback');
-  if (feedback) feedback.style.display = 'none';
+  if (feedback) {
+    feedback.className = 'alert-banner';
+    feedback.textContent = '';
+  }
 }
 
 function toggleEditEmployeeId() {
   const input = document.getElementById('enquiry-employee-id');
-  input.focus();
-  input.select();
+  if (input) {
+    input.focus();
+    input.select();
+  }
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -33,9 +41,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const userCodeBadge = document.getElementById('navbar-user-code');
 
   if (companyNav) companyNav.textContent = `${companyName} Helpdesk`;
-  if (companyTag) companyTag.textContent = `Organization: ${companyName}`;
-  if (welcomeTitle) welcomeTitle.textContent = `Welcome to ${companyName} Helpdesk`;
-  if (userCodeBadge) userCodeBadge.textContent = `(${user.employeeIdCode || 'EMP-' + user.id})`;
+  if (companyTag) companyTag.textContent = companyName;
+  if (welcomeTitle) welcomeTitle.textContent = 'Incident Desk';
+  if (userCodeBadge) userCodeBadge.textContent = user.employeeIdCode || `EMP-${user.id}`;
 
   const problemTitleInput = document.getElementById('problem-title');
   const problemDescInput = document.getElementById('problem-desc');
@@ -44,12 +52,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   const ticketsTableBody = document.getElementById('my-tickets-tbody');
   const employeeAlert = document.getElementById('employee-alert');
 
-  // AI Diagnostic Preview Elements
   const aiCategoryEl = document.getElementById('ai-category');
   const aiPriorityEl = document.getElementById('ai-priority');
   const aiSolutionEl = document.getElementById('ai-solution');
 
-  // Stat Counters
   const totalCountEl = document.getElementById('stat-total');
   const openCountEl = document.getElementById('stat-open');
   const progressCountEl = document.getElementById('stat-progress');
@@ -57,18 +63,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function showEmployeeAlert(msg, isSuccess = true) {
     if (!employeeAlert) return;
-    employeeAlert.style.display = 'block';
     employeeAlert.textContent = msg;
-    employeeAlert.style.background = isSuccess ? 'rgba(48, 209, 88, 0.15)' : 'rgba(255, 69, 58, 0.15)';
-    employeeAlert.style.border = isSuccess ? '1px solid rgba(48, 209, 88, 0.35)' : '1px solid rgba(255, 69, 58, 0.35)';
-    employeeAlert.style.color = isSuccess ? '#30d158' : '#ff453a';
-
+    employeeAlert.className = 'alert-banner is-visible ' + (isSuccess ? 'is-success' : 'is-error');
     setTimeout(() => {
-      employeeAlert.style.display = 'none';
+      employeeAlert.className = 'alert-banner';
     }, 4500);
   }
 
-  // Real-time AI preview as employee types description
   let typingTimer;
   problemDescInput.addEventListener('input', () => {
     clearTimeout(typingTimer);
@@ -77,7 +78,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (text.length < 5) {
       aiCategoryEl.textContent = 'Ready';
       aiPriorityEl.textContent = 'Auto';
-      aiSolutionEl.textContent = 'Type a description of your issue on the left to see live AI problem categorization and immediate troubleshooting instructions.';
+      aiPriorityEl.className = 'status-badge priority-low';
+      aiSolutionEl.textContent = 'Start typing a problem description to inspect automated category, priority, and initial troubleshooting steps.';
       return;
     }
 
@@ -86,17 +88,23 @@ document.addEventListener('DOMContentLoaded', async () => {
       aiCategoryEl.textContent = analysis.category;
       aiPriorityEl.textContent = analysis.priority;
       aiSolutionEl.textContent = analysis.suggestedSolution;
-
-      // Update badge styling
-      aiPriorityEl.className = 'ai-chip ' + (analysis.priority === 'HIGH' ? 'priority-high' : analysis.priority === 'MEDIUM' ? 'priority-medium' : 'priority-low');
-    }, 250);
+      aiPriorityEl.className = 'status-badge ' + (
+        analysis.priority === 'HIGH' ? 'priority-high' :
+        analysis.priority === 'MEDIUM' ? 'priority-medium' : 'priority-low'
+      );
+    }, 220);
   });
 
-  // Load and render user tickets
+  function formatStatusLabel(status) {
+    if (status === 'IN_PROGRESS') return 'In progress';
+    if (status === 'RESOLVED') return 'Resolved';
+    if (status === 'CLOSED') return 'Closed';
+    return 'Open';
+  }
+
   async function loadMyTickets() {
     const tickets = await API.getTickets({ employeeId: user.id });
 
-    // Update Counters
     const total = tickets.length;
     const open = tickets.filter(t => t.status === 'OPEN').length;
     const inProgress = tickets.filter(t => t.status === 'IN_PROGRESS').length;
@@ -110,7 +118,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (tickets.length === 0) {
       ticketsTableBody.innerHTML = `
         <tr>
-          <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 3rem 1rem;">
+          <td colspan="8" class="table-empty">
             No tickets submitted yet. Use the form above to report your first incident.
           </td>
         </tr>
@@ -118,48 +126,44 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    ticketsTableBody.innerHTML = tickets.map(ticket => `
-      <tr>
-        <td><strong>#${ticket.id}</strong></td>
-        <td>
-          <a href="ticket-details.html?id=${ticket.id}" style="font-weight: 600; color: #fff;">
-            ${escapeHtml(ticket.title)}
-          </a>
-        </td>
-        <td><span class="ai-tag">${ticket.category}</span></td>
-        <td>
-          <span class="badge priority-${ticket.priority.toLowerCase()}">
-            ${ticket.priority}
-          </span>
-        </td>
-        <td>
-          <span class="badge badge-${ticket.status.toLowerCase().replace('_', '')}">
-            ${ticket.status.replace('_', ' ')}
-          </span>
-        </td>
-        <td>
-          <div style="display: flex; align-items: center; gap: 0.5rem;">
-            <div class="user-avatar-circle" style="width: 26px; height: 26px; font-size: 0.75rem; background: ${ticket.assignedTo ? 'var(--apple-blue)' : 'rgba(255,255,255,0.1)'};">
-              ${ticket.assignedTo ? ticket.assignedName.charAt(0).toUpperCase() : '—'}
-            </div>
-            <span style="font-size: 0.85rem; color: ${ticket.assignedTo ? '#fff' : 'var(--text-muted)'};">
-              ${escapeHtml(ticket.assignedName || 'Awaiting IT Technician')}
+    ticketsTableBody.innerHTML = tickets.map(ticket => {
+      const statusSlug = ticket.status.toLowerCase().replace('_', '');
+      const assignee = ticket.assignedTo && ticket.assignedName ? ticket.assignedName : 'Unassigned';
+      const dateStr = ticket.createdAt ? new Date(ticket.createdAt).toLocaleDateString() : 'Today';
+
+      return `
+        <tr>
+          <td><span class="code-chip">#${ticket.id}</span></td>
+          <td>
+            <a href="ticket-details.html?id=${ticket.id}" class="row-link">
+              ${escapeHtml(ticket.title)}
+            </a>
+          </td>
+          <td><span class="meta-tag">${ticket.category}</span></td>
+          <td>
+            <span class="status-badge priority-${ticket.priority.toLowerCase()}">
+              ${ticket.priority}
             </span>
-          </div>
-        </td>
-        <td style="color: var(--text-muted); font-size: 0.825rem;">
-          ${ticket.createdAt ? new Date(ticket.createdAt).toLocaleDateString() : 'Today'}
-        </td>
-        <td style="text-align: right;">
-          <a href="ticket-details.html?id=${ticket.id}" class="btn btn-outline btn-sm">
-            Inspect 🔒
-          </a>
-        </td>
-      </tr>
-    `).join('');
+          </td>
+          <td>
+            <span class="status-badge badge-${statusSlug}">
+              <span class="status-dot"></span>${formatStatusLabel(ticket.status)}
+            </span>
+          </td>
+          <td style="color: ${ticket.assignedTo ? 'var(--text-primary)' : 'var(--text-muted)'};">
+            ${escapeHtml(assignee)}
+          </td>
+          <td class="tabular" style="color: var(--text-muted);">${dateStr}</td>
+          <td class="text-right">
+            <a href="ticket-details.html?id=${ticket.id}" class="btn btn-secondary btn-sm">
+              Open
+            </a>
+          </td>
+        </tr>
+      `;
+    }).join('');
   }
 
-  // Handle Form Submission
   submitTicketForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const title = problemTitleInput.value.trim();
@@ -167,13 +171,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     const contactInfo = problemContactInput ? problemContactInput.value.trim() : '';
 
     if (!title || !description) {
-      alert('Please provide both a problem title and detailed description.');
+      showEmployeeAlert('Please provide both an issue summary and description.', false);
       return;
     }
 
     const submitBtn = document.getElementById('submit-btn');
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Submitting & Analyzing...';
+    submitBtn.textContent = 'Submitting...';
 
     const newTicket = await API.createTicket({
       title,
@@ -184,20 +188,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     submitBtn.disabled = false;
-    submitBtn.textContent = 'Submit Support Ticket';
+    submitBtn.textContent = 'Submit support ticket';
 
-    // Clear Form & Reset AI box
     submitTicketForm.reset();
     aiCategoryEl.textContent = 'Ready';
     aiPriorityEl.textContent = 'Auto';
-    aiPriorityEl.className = 'ai-chip priority-low';
-    aiSolutionEl.textContent = 'Type a description of your issue on the left to see live AI problem categorization and immediate troubleshooting instructions.';
+    aiPriorityEl.className = 'status-badge priority-low';
+    aiSolutionEl.textContent = 'Start typing a problem description to inspect automated category, priority, and initial troubleshooting steps.';
 
-    showEmployeeAlert(`Incident Ticket #${newTicket.id} submitted successfully! Awaiting IT Technician triage.`, true);
+    showEmployeeAlert(`Ticket #${newTicket.id} submitted and added to the triage queue.`, true);
     await loadMyTickets();
   });
 
-  // Handle Contact Admin Enquiry Form Submission
   const contactAdminForm = document.getElementById('contact-admin-form');
   if (contactAdminForm) {
     contactAdminForm.addEventListener('submit', async (e) => {
@@ -211,30 +213,27 @@ document.addEventListener('DOMContentLoaded', async () => {
       submitBtn.disabled = true;
       submitBtn.textContent = 'Sending...';
 
-      const res = await API.sendAdminEnquiry({
+      await API.sendAdminEnquiry({
         senderId: user.id,
         senderName: user.name,
         senderEmail: user.email,
         senderRole: 'EMPLOYEE',
-        employeeIdCode: employeeIdCode,
+        employeeIdCode,
         subject,
         message
       });
 
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Send to Admin Mailbox';
+      submitBtn.textContent = 'Send enquiry';
 
-      feedback.style.display = 'block';
-      feedback.style.background = 'rgba(48, 209, 88, 0.15)';
-      feedback.style.border = '1px solid rgba(48, 209, 88, 0.35)';
-      feedback.style.color = '#30d158';
-      feedback.innerHTML = '✅ <strong>Message sent to Admin.</strong> Please wait for an administrator response.';
+      feedback.textContent = 'Message sent to administrator. Please wait for a response.';
+      feedback.className = 'alert-banner is-visible is-success';
 
       setTimeout(() => {
         contactAdminForm.reset();
         closeContactAdminModal();
-        showEmployeeAlert('Your enquiry was successfully delivered to the IT Administrator mailbox.', true);
-      }, 1800);
+        showEmployeeAlert('Enquiry delivered to the administrator mailbox.', true);
+      }, 1400);
     });
   }
 

@@ -172,7 +172,7 @@ public class TicketService {
 
         // Record system activity entry in ticket messages
         TicketMessage systemMsg = new TicketMessage(ticket, staff != null ? staff : ticket.getEmployee(),
-                "⚠️ [IT Technician Action]: " + staffName + " declined / re-routed this incident. Note: " + sanitizedReason);
+                "[Technician re-route]: " + staffName + " returned this ticket to the queue. Reason: " + sanitizedReason);
         messageRepository.save(systemMsg);
 
         Ticket saved = ticketRepository.save(ticket);

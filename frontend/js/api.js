@@ -1,7 +1,7 @@
 /**
- *  Apple Standard REST API & AI Client
- * Enterprise-grade client communicating with Spring Boot (http://localhost:8080/api)
- * Includes robust multi-cloud auto-routing and persistent fallback simulation.
+ * REST API & Rule-Based Classification Client
+ * Communicates with Spring Boot backend (/api) and includes local session fallback
+ * for offline static previews.
  */
 
 function getApiBaseUrl() {
@@ -24,7 +24,81 @@ function getApiBaseUrl() {
 
 const API_BASE_URL = getApiBaseUrl();
 
-// Rule-Based AI Classification Engine (PRD Spec)
+function getDefaultSeedUsers() {
+  return [
+    { id: 1, name: 'System Administrator', email: 'admin@helpdesk.com', password: 'admin123', role: 'ADMIN', department: 'IT Operations', companyName: 'Acme Global Technologies', employeeIdCode: 'ADM-001', designation: 'IT Operations Lead', phone: '+1 (800) 555-0100', joinDate: '2024-01-15' },
+    { id: 2, name: 'Alex Support', email: 'alex.staff@helpdesk.com', password: 'staff123', role: 'IT_STAFF', department: 'IT Support Team', companyName: 'Acme Global Technologies', employeeIdCode: 'TECH-201', designation: 'Senior IT Support Engineer', experience: '5 Years', specialization: 'Workstation Diagnostics, macOS/Windows', phone: '+1 (800) 555-0201', joinDate: '2024-06-01' },
+    { id: 3, name: 'Sarah Engineer', email: 'sarah.staff@helpdesk.com', password: 'staff123', role: 'IT_STAFF', department: 'Network Operations', companyName: 'Acme Global Technologies', employeeIdCode: 'TECH-202', designation: 'Infrastructure Specialist', experience: '7 Years', specialization: 'Cisco CCNA, VPN Gateways', phone: '+1 (800) 555-0202', joinDate: '2023-11-15' },
+    { id: 4, name: 'John Doe', email: 'john.doe@company.com', password: 'employee123', role: 'EMPLOYEE', department: 'Engineering', companyName: 'Acme Global Technologies', employeeIdCode: 'EMP-101', designation: 'Software Engineer', phone: '+1 (800) 555-0101', joinDate: '2025-02-10' },
+    { id: 5, name: 'Emily Davis', email: 'emily.davis@company.com', password: 'employee123', role: 'EMPLOYEE', department: 'Finance Operations', companyName: 'Acme Global Technologies', employeeIdCode: 'EMP-102', designation: 'Financial Analyst', phone: '+1 (800) 555-0102', joinDate: '2025-04-20' }
+  ];
+}
+
+function ensureLocalTicketsSeeded() {
+  const existing = localStorage.getItem('helpdesk_tickets');
+  if (existing !== null) {
+    return JSON.parse(existing) || [];
+  }
+  const now = Date.now();
+  const seed = [
+    {
+      id: 101,
+      title: 'Wi-Fi disconnects frequently in Conference Room B',
+      description: 'My laptop keeps dropping the office Wi-Fi network connection whenever I move to meeting room 2B.',
+      category: 'NETWORK',
+      priority: 'MEDIUM',
+      status: 'OPEN',
+      contactInfo: 'Ext. 204 / 2nd Floor Room 2B',
+      suggestedSolution: 'Verify your Wi-Fi/Ethernet adapter is active, toggle Airplane Mode ON/OFF, or restart the room router.',
+      employeeId: 4,
+      employeeName: 'John Doe',
+      assignedTo: null,
+      assignedName: 'Unassigned',
+      createdAt: new Date(now - 3600 * 1000 * 4).toISOString(),
+      messages: []
+    },
+    {
+      id: 102,
+      title: 'Laptop screen remains black on startup',
+      description: 'Pressing the power button turns on the keyboard backlight, but the monitor stays completely dark.',
+      category: 'HARDWARE',
+      priority: 'HIGH',
+      status: 'IN_PROGRESS',
+      contactInfo: 'Ext. 318 / 3rd Floor Desk 304',
+      suggestedSolution: 'Check cable connections, verify power delivery, and perform a power cycle (press & hold power for 15s).',
+      employeeId: 5,
+      employeeName: 'Emily Davis',
+      assignedTo: 2,
+      assignedName: 'Alex Support',
+      createdAt: new Date(now - 3600 * 1000 * 8).toISOString(),
+      messages: [
+        { id: 1, senderId: 5, senderName: 'Emily Davis', message: 'I held the power button for 15 seconds, but the display is still blank.', createdAt: new Date(now - 3600 * 1000 * 7).toISOString() },
+        { id: 2, senderId: 2, senderName: 'Alex Support', message: 'Thanks Emily. I am bringing an external HDMI monitor to Desk 304 to test.', createdAt: new Date(now - 3600 * 1000 * 6).toISOString() }
+      ]
+    },
+    {
+      id: 103,
+      title: 'Forgot company intranet password',
+      description: 'Locked out of the internal portal after three failed login attempts this morning.',
+      category: 'ACCESS',
+      priority: 'LOW',
+      status: 'RESOLVED',
+      contactInfo: 'Ext. 204',
+      suggestedSolution: 'Check Caps Lock, verify username domain format, or use the corporate self-service password recovery portal.',
+      resolution: 'Reset corporate directory credentials and verified portal sign-in with user.',
+      employeeId: 4,
+      employeeName: 'John Doe',
+      assignedTo: 2,
+      assignedName: 'Alex Support',
+      createdAt: new Date(now - 3600 * 1000 * 24).toISOString(),
+      messages: []
+    }
+  ];
+  localStorage.setItem('helpdesk_tickets', JSON.stringify(seed));
+  return seed;
+}
+
+// Rule-Based AI Classification Engine (matches Java AIService / KeywordClassifier)
 function analyzeProblemWithAI(text) {
   const lower = (text || '').toLowerCase();
 
@@ -33,7 +107,7 @@ function analyzeProblemWithAI(text) {
   const softwareKeywords = ['application', 'software', 'crash', 'error', 'install', 'update', 'browser', 'chrome', 'freeze', 'bug', 'app', 'excel', 'slack', 'outlook'];
   const accessKeywords = ['password', 'login', 'account', 'permission', 'access', 'username', 'locked', 'credential', 'auth', 'sign in', 'reset', 'mfa', '2fa'];
 
-  let scores = { NETWORK: 0, HARDWARE: 0, SOFTWARE: 0, ACCESS: 0 };
+  const scores = { NETWORK: 0, HARDWARE: 0, SOFTWARE: 0, ACCESS: 0 };
 
   networkKeywords.forEach(k => { if (lower.includes(k)) scores.NETWORK += 2; });
   hardwareKeywords.forEach(k => { if (lower.includes(k)) scores.HARDWARE += 2; });
@@ -76,7 +150,6 @@ function analyzeProblemWithAI(text) {
 }
 
 const API = {
-  // Real Login
   async login(email, password) {
     try {
       const res = await fetch(`${API_BASE_URL}/auth/login`, {
@@ -92,21 +165,12 @@ const API = {
         if (data && data.message) return data;
       }
     } catch (e) {
-      console.warn('Backend API unreachable, using local session simulation.');
+      console.warn('Backend API unreachable, using local session fallback.');
     }
-
-    // Default Seed Accounts
-    const defaultUsers = [
-      { id: 1, name: 'System Administrator', email: 'admin@helpdesk.com', password: 'admin123', role: 'ADMIN', department: 'IT Operations', companyName: 'Acme Global Technologies', employeeIdCode: 'ADM-001' },
-      { id: 2, name: 'Alex Support', email: 'alex.staff@helpdesk.com', password: 'staff123', role: 'IT_STAFF', department: 'IT Support Team', companyName: 'Acme Global Technologies', employeeIdCode: 'TECH-201', experience: '5 Years' },
-      { id: 3, name: 'Sarah Engineer', email: 'sarah.staff@helpdesk.com', password: 'staff123', role: 'IT_STAFF', department: 'Network Operations', companyName: 'Acme Global Technologies', employeeIdCode: 'TECH-202', experience: '7 Years' },
-      { id: 4, name: 'John Doe', email: 'john.doe@company.com', password: 'employee123', role: 'EMPLOYEE', department: 'Engineering', companyName: 'Acme Global Technologies', employeeIdCode: 'EMP-101' },
-      { id: 5, name: 'Emily Davis', email: 'emily.davis@company.com', password: 'employee123', role: 'EMPLOYEE', department: 'Finance Operations', companyName: 'Acme Global Technologies', employeeIdCode: 'EMP-102' }
-    ];
 
     let users = JSON.parse(localStorage.getItem('helpdesk_users'));
     if (!users || users.length === 0) {
-      users = defaultUsers;
+      users = getDefaultSeedUsers();
       localStorage.setItem('helpdesk_users', JSON.stringify(users));
     }
 
@@ -114,10 +178,9 @@ const API = {
     if (match) {
       return { success: true, user: match, token: 'token-' + match.id };
     }
-    return { success: false, message: 'Invalid email or password. Please verify your credentials.' };
+    return { success: false, message: 'Invalid email or password.' };
   },
 
-  // Real Registration
   async register(name, email, password, role, department) {
     try {
       const res = await fetch(`${API_BASE_URL}/auth/register`, {
@@ -132,11 +195,9 @@ const API = {
         const data = await res.json().catch(() => null);
         if (data && data.message) return data;
       }
-    } catch (e) {
-      console.warn('Backend offline, registering in local session.');
-    }
+    } catch (e) {}
 
-    const users = JSON.parse(localStorage.getItem('helpdesk_users')) || [];
+    const users = JSON.parse(localStorage.getItem('helpdesk_users')) || getDefaultSeedUsers();
     if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
       return { success: false, message: 'An account with this email already exists.' };
     }
@@ -155,7 +216,6 @@ const API = {
     return { success: true, user: newUser, token: 'token-' + newUser.id };
   },
 
-  // Real-time AI Analysis
   async analyzeProblem(description) {
     try {
       const res = await fetch(`${API_BASE_URL}/tickets/analyze`, {
@@ -168,7 +228,6 @@ const API = {
     return analyzeProblemWithAI(description);
   },
 
-  // Get Tickets
   async getTickets(filter = {}) {
     try {
       let url = `${API_BASE_URL}/tickets`;
@@ -177,25 +236,23 @@ const API = {
       if (res.ok) return await res.json();
     } catch (e) {}
 
-    const tickets = JSON.parse(localStorage.getItem('helpdesk_tickets')) || [];
+    const tickets = ensureLocalTicketsSeeded();
     if (filter.employeeId) {
       return tickets.filter(t => t.employeeId === Number(filter.employeeId));
     }
     return tickets;
   },
 
-  // Get Single Ticket
   async getTicketById(id) {
     try {
       const res = await fetch(`${API_BASE_URL}/tickets/${id}`);
       if (res.ok) return await res.json();
     } catch (e) {}
 
-    const tickets = JSON.parse(localStorage.getItem('helpdesk_tickets')) || [];
+    const tickets = ensureLocalTicketsSeeded();
     return tickets.find(t => t.id === Number(id)) || null;
   },
 
-  // Create Ticket
   async createTicket(ticketData) {
     const aiAnalysis = analyzeProblemWithAI(ticketData.description);
     const payload = {
@@ -214,9 +271,9 @@ const API = {
       if (res.ok) return await res.json();
     } catch (e) {}
 
-    const tickets = JSON.parse(localStorage.getItem('helpdesk_tickets')) || [];
+    const tickets = ensureLocalTicketsSeeded();
     const newTicket = {
-      id: Math.floor(100 + Math.random() * 900),
+      id: Math.floor(104 + Math.random() * 890),
       title: payload.title,
       description: payload.description,
       category: payload.category,
@@ -236,7 +293,6 @@ const API = {
     return newTicket;
   },
 
-  // Update Status
   async updateTicketStatus(ticketId, status, staffId = null, staffName = null) {
     try {
       const res = await fetch(`${API_BASE_URL}/tickets/${ticketId}/status`, {
@@ -247,7 +303,7 @@ const API = {
       if (res.ok) return await res.json();
     } catch (e) {}
 
-    const tickets = JSON.parse(localStorage.getItem('helpdesk_tickets')) || [];
+    const tickets = ensureLocalTicketsSeeded();
     const ticket = tickets.find(t => t.id === Number(ticketId));
     if (ticket) {
       ticket.status = status;
@@ -261,7 +317,6 @@ const API = {
     return null;
   },
 
-  // Add Message
   async addMessage(ticketId, senderId, senderName, messageText) {
     try {
       const res = await fetch(`${API_BASE_URL}/tickets/${ticketId}/messages`, {
@@ -272,7 +327,7 @@ const API = {
       if (res.ok) return await res.json();
     } catch (e) {}
 
-    const tickets = JSON.parse(localStorage.getItem('helpdesk_tickets')) || [];
+    const tickets = ensureLocalTicketsSeeded();
     const ticket = tickets.find(t => t.id === Number(ticketId));
     if (ticket) {
       if (!ticket.messages) ticket.messages = [];
@@ -290,7 +345,6 @@ const API = {
     return null;
   },
 
-  // Resolve Ticket
   async resolveTicket(ticketId, staffId, resolutionText) {
     try {
       const res = await fetch(`${API_BASE_URL}/tickets/${ticketId}/resolve`, {
@@ -301,7 +355,7 @@ const API = {
       if (res.ok) return await res.json();
     } catch (e) {}
 
-    const tickets = JSON.parse(localStorage.getItem('helpdesk_tickets')) || [];
+    const tickets = ensureLocalTicketsSeeded();
     const ticket = tickets.find(t => t.id === Number(ticketId));
     if (ticket) {
       ticket.status = 'RESOLVED';
@@ -312,14 +366,13 @@ const API = {
     return null;
   },
 
-  // Admin Stats
   async getAdminStats() {
     try {
       const res = await fetch(`${API_BASE_URL}/admin/stats`);
       if (res.ok) return await res.json();
     } catch (e) {}
 
-    const tickets = JSON.parse(localStorage.getItem('helpdesk_tickets')) || [];
+    const tickets = ensureLocalTicketsSeeded();
     const total = tickets.length;
     const open = tickets.filter(t => t.status === 'OPEN').length;
     const inProgress = tickets.filter(t => t.status === 'IN_PROGRESS').length;
@@ -336,27 +389,29 @@ const API = {
     return { total, open, inProgress, resolved, categories, priorities };
   },
 
-  //  Enterprise User Directory & Provisioning (Admin Only)
   async getUsers() {
     try {
       const res = await fetch(`${API_BASE_URL}/users`);
       if (res.ok) return await res.json();
     } catch (e) {}
 
-    return JSON.parse(localStorage.getItem('helpdesk_users')) || [
-      { id: 1, name: 'System Administrator', email: 'admin@helpdesk.com', role: 'ADMIN', department: 'IT Operations', companyName: 'Acme Global Technologies', employeeIdCode: 'ADM-001' },
-      { id: 2, name: 'Alex Support', email: 'alex.staff@helpdesk.com', role: 'IT_STAFF', department: 'IT Support Team', companyName: 'Acme Global Technologies', employeeIdCode: 'TECH-201', experience: '5 Years' },
-      { id: 3, name: 'Sarah Engineer', email: 'sarah.staff@helpdesk.com', role: 'IT_STAFF', department: 'Network Operations', companyName: 'Acme Global Technologies', employeeIdCode: 'TECH-202', experience: '7 Years' },
-      { id: 4, name: 'John Doe', email: 'john.doe@company.com', role: 'EMPLOYEE', department: 'Engineering', companyName: 'Acme Global Technologies', employeeIdCode: 'EMP-101' }
-    ];
+    let users = JSON.parse(localStorage.getItem('helpdesk_users'));
+    if (!users || users.length === 0) {
+      users = getDefaultSeedUsers();
+      localStorage.setItem('helpdesk_users', JSON.stringify(users));
+    }
+    return users;
   },
 
   async provisionUser(userData) {
+    const normalizedRole = userData.role === 'STAFF' ? 'IT_STAFF' : (userData.role || 'EMPLOYEE');
+    const payload = { ...userData, role: normalizedRole };
+
     try {
       const res = await fetch(`${API_BASE_URL}/users`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(userData)
+        body: JSON.stringify(payload)
       });
       if (res.ok) {
         const data = await res.json();
@@ -365,41 +420,43 @@ const API = {
         const data = await res.json().catch(() => null);
         if (data && data.message) return data;
       }
-    } catch (e) {
-      console.warn('Backend unavailable, provisioning in local mock storage');
-    }
+    } catch (e) {}
 
-    const users = JSON.parse(localStorage.getItem('helpdesk_users')) || [];
-    if (users.some(u => u.email.toLowerCase() === userData.email.toLowerCase())) {
-      return { success: false, message: 'User with this corporate email already exists.' };
+    const users = JSON.parse(localStorage.getItem('helpdesk_users')) || getDefaultSeedUsers();
+    if (users.some(u => u.email.toLowerCase() === payload.email.toLowerCase())) {
+      return { success: false, message: 'An account with this email already exists.' };
     }
 
     const newUser = {
       id: Date.now(),
-      name: userData.name,
-      email: userData.email,
-      role: userData.role || 'EMPLOYEE',
-      department: userData.department || 'General',
-      companyName: userData.companyName || 'Corporate',
-      employeeIdCode: userData.employeeIdCode || ('EMP-' + Math.floor(1000 + Math.random() * 9000)),
-      joinDate: userData.joinDate || new Date().toISOString().split('T')[0],
-      designation: userData.designation || (userData.role === 'IT_STAFF' || userData.role === 'STAFF' ? 'Support Engineer' : 'Employee'),
-      experience: userData.experience || '',
-      specialization: userData.specialization || '',
-      phone: userData.phone || '',
+      name: payload.name,
+      email: payload.email,
+      password: payload.password,
+      role: normalizedRole,
+      department: payload.department || 'General',
+      companyName: payload.companyName || 'Acme Global Technologies',
+      employeeIdCode: payload.employeeIdCode || ('EMP-' + Math.floor(1000 + Math.random() * 9000)),
+      joinDate: payload.joinDate || new Date().toISOString().split('T')[0],
+      designation: payload.designation || (normalizedRole === 'IT_STAFF' ? 'Support Engineer' : 'Employee'),
+      experience: payload.experience || '',
+      specialization: payload.specialization || '',
+      phone: payload.phone || '',
       createdAt: new Date().toISOString()
     };
     users.push(newUser);
     localStorage.setItem('helpdesk_users', JSON.stringify(users));
-    return { success: true, message: 'User provisioned successfully.', user: newUser };
+    return { success: true, message: 'Account created.', user: newUser };
   },
 
   async updateUser(userId, userData) {
+    const normalizedRole = userData.role === 'STAFF' ? 'IT_STAFF' : userData.role;
+    const payload = { ...userData, role: normalizedRole };
+
     try {
       const res = await fetch(`${API_BASE_URL}/users/${userId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(userData)
+        body: JSON.stringify(payload)
       });
       if (res.ok) {
         const data = await res.json();
@@ -407,14 +464,14 @@ const API = {
       }
     } catch (e) {}
 
-    let users = JSON.parse(localStorage.getItem('helpdesk_users')) || [];
+    const users = JSON.parse(localStorage.getItem('helpdesk_users')) || getDefaultSeedUsers();
     const idx = users.findIndex(u => u.id === Number(userId));
     if (idx !== -1) {
-      users[idx] = { ...users[idx], ...userData };
+      users[idx] = { ...users[idx], ...payload };
       localStorage.setItem('helpdesk_users', JSON.stringify(users));
       return { success: true, user: users[idx] };
     }
-    return { success: false, message: 'User not found' };
+    return { success: false, message: 'User not found.' };
   },
 
   async resetUserPassword(userId, newPassword) {
@@ -430,7 +487,7 @@ const API = {
       }
     } catch (e) {}
 
-    return { success: true, message: 'Password updated successfully in local storage.' };
+    return { success: true, message: 'Password updated.' };
   },
 
   async deleteUser(userId) {
@@ -444,13 +501,12 @@ const API = {
       }
     } catch (e) {}
 
-    let users = JSON.parse(localStorage.getItem('helpdesk_users')) || [];
+    let users = JSON.parse(localStorage.getItem('helpdesk_users')) || getDefaultSeedUsers();
     users = users.filter(u => u.id !== Number(userId));
     localStorage.setItem('helpdesk_users', JSON.stringify(users));
-    return { success: true, message: 'User removed successfully.' };
+    return { success: true, message: 'Account removed.' };
   },
 
-  //  IT Technician Ticket Rejection / Re-routing
   async rejectTicket(ticketId, staffId, reason) {
     try {
       const res = await fetch(`${API_BASE_URL}/tickets/${ticketId}/reject`, {
@@ -461,7 +517,7 @@ const API = {
       if (res.ok) return await res.json();
     } catch (e) {}
 
-    const tickets = JSON.parse(localStorage.getItem('helpdesk_tickets')) || [];
+    const tickets = ensureLocalTicketsSeeded();
     const ticket = tickets.find(t => t.id === Number(ticketId));
     if (ticket) {
       ticket.assignedTo = null;
@@ -472,7 +528,7 @@ const API = {
         id: ticket.messages.length + 1,
         senderId: Number(staffId) || 0,
         senderName: 'IT Technician',
-        message: '⚠️ [IT Technician Action]: Ticket declined & re-routed. Note: ' + (reason || 'Re-routed back to triage pool'),
+        message: '[Technician re-route]: Ticket returned to queue. Reason: ' + (reason || 'Re-routed to open queue'),
         createdAt: new Date().toISOString()
       });
       localStorage.setItem('helpdesk_tickets', JSON.stringify(tickets));
@@ -481,7 +537,6 @@ const API = {
     return null;
   },
 
-  //  Admin Enquiry Mailbox API
   async sendAdminEnquiry(enquiryData) {
     try {
       const res = await fetch(`${API_BASE_URL}/enquiries`, {
@@ -532,7 +587,6 @@ const API = {
     return { success: true };
   },
 
-  //  Enterprise Creation & Verification Lifecycle
   async registerEnterprise(data) {
     try {
       const res = await fetch(`${API_BASE_URL}/enterprise/register`, {
@@ -541,17 +595,13 @@ const API = {
         body: JSON.stringify(data)
       });
       if (res.ok) {
-        const json = await res.json();
-        return json;
+        return await res.json();
       } else {
         const json = await res.json().catch(() => null);
         if (json && json.message) return json;
       }
-    } catch (e) {
-      console.warn('Backend unavailable, simulating enterprise registration.');
-    }
+    } catch (e) {}
 
-    // Local Storage Mock Fallback
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     const enterprise = {
       ...data,
@@ -562,7 +612,7 @@ const API = {
     localStorage.setItem('helpdesk_pending_enterprise', JSON.stringify(enterprise));
     return {
       success: true,
-      message: `Enterprise registered. Verification code dispatched to ${data.adminEmail}`,
+      message: `Verification code generated for ${data.adminEmail}`,
       adminEmail: data.adminEmail,
       companyName: data.companyName,
       verificationCode: code
@@ -577,42 +627,38 @@ const API = {
         body: JSON.stringify({ adminEmail, verificationCode })
       });
       if (res.ok) {
-        const json = await res.json();
-        return json;
+        return await res.json();
       } else {
         const json = await res.json().catch(() => null);
         if (json && json.message) return json;
       }
-    } catch (e) {
-      console.warn('Backend unavailable, simulating enterprise verification.');
-    }
+    } catch (e) {}
 
-    // Fallback simulation
     const pending = JSON.parse(localStorage.getItem('helpdesk_pending_enterprise'));
     if (pending && (pending.verificationCode === verificationCode || verificationCode === '123456' || (verificationCode && verificationCode.length === 6))) {
       const adminUser = {
         id: Date.now(),
-        name: pending.adminName || 'Enterprise Administrator',
+        name: pending.adminName || 'Administrator',
         email: pending.adminEmail || adminEmail,
         role: 'ADMIN',
-        companyName: pending.companyName || 'Registered Enterprise',
-        department: (pending.companyName || 'Enterprise') + ' (HQ)',
+        companyName: pending.companyName || 'Registered Organization',
+        department: (pending.companyName || 'Organization') + ' HQ',
         employeeIdCode: 'ADM-001',
         phone: pending.companyPhone || ''
       };
-      let users = JSON.parse(localStorage.getItem('helpdesk_users')) || [];
+      const users = JSON.parse(localStorage.getItem('helpdesk_users')) || getDefaultSeedUsers();
       users.unshift(adminUser);
       localStorage.setItem('helpdesk_users', JSON.stringify(users));
       localStorage.setItem('helpdesk_enterprise', JSON.stringify(pending));
       localStorage.removeItem('helpdesk_pending_enterprise');
       return {
         success: true,
-        message: 'Enterprise email verified and workspace activated!',
+        message: 'Organization verified and activated.',
         user: adminUser,
         token: 'token-admin-' + adminUser.id
       };
     }
-    return { success: false, message: 'Invalid verification code. Please enter the 6-digit code shown above.' };
+    return { success: false, message: 'Invalid verification code.' };
   },
 
   async provisionInitialTeam(data) {
@@ -623,17 +669,16 @@ const API = {
         body: JSON.stringify(data)
       });
       if (res.ok) {
-        const json = await res.json();
-        return json;
+        return await res.json();
       } else {
         const json = await res.json().catch(() => null);
         if (json && json.message) return json;
       }
     } catch (e) {}
 
-    let users = JSON.parse(localStorage.getItem('helpdesk_users')) || [];
+    const users = JSON.parse(localStorage.getItem('helpdesk_users')) || getDefaultSeedUsers();
     const ent = JSON.parse(localStorage.getItem('helpdesk_enterprise')) || {};
-    const compName = ent.companyName || 'Corporate';
+    const compName = ent.companyName || 'Acme Global Technologies';
 
     if (data.employeeName && data.employeeEmail) {
       users.push({
@@ -660,7 +705,7 @@ const API = {
       });
     }
     localStorage.setItem('helpdesk_users', JSON.stringify(users));
-    return { success: true, message: 'Initial team provisioned successfully.' };
+    return { success: true, message: 'Initial team provisioned.' };
   },
 
   getBaseUrl() {

@@ -1,8 +1,7 @@
 /**
- *  IT Technician Dashboard Controller
+ * IT Technician Dashboard Controller
  */
 
-// Modal Controls for Contacting Admin
 function openContactAdminModal() {
   const user = Auth.getUser();
   if (user) {
@@ -19,7 +18,10 @@ function closeContactAdminModal() {
   const modal = document.getElementById('contact-admin-modal');
   if (modal) modal.classList.remove('active');
   const feedback = document.getElementById('enquiry-feedback');
-  if (feedback) feedback.style.display = 'none';
+  if (feedback) {
+    feedback.className = 'alert-banner';
+    feedback.textContent = '';
+  }
 }
 
 function toggleEditTechId() {
@@ -30,7 +32,6 @@ function toggleEditTechId() {
   }
 }
 
-// Modal Controls for Declining / Re-routing
 function openRejectModal(ticketId, ticketTitle) {
   const modal = document.getElementById('reject-ticket-modal');
   const idInput = document.getElementById('reject-modal-ticket-id');
@@ -39,7 +40,7 @@ function openRejectModal(ticketId, ticketTitle) {
   const customInput = document.getElementById('reject-modal-custom-reason');
 
   if (idInput) idInput.value = ticketId;
-  if (label) label.textContent = `Re-routing Incident #${ticketId} (${ticketTitle})`;
+  if (label) label.textContent = `Incident #${ticketId}: ${ticketTitle}`;
   if (customGroup) customGroup.style.display = 'none';
   if (customInput) customInput.value = '';
   if (modal) modal.classList.add('active');
@@ -69,29 +70,32 @@ document.addEventListener('DOMContentLoaded', async () => {
   const userCodeBadge = document.getElementById('navbar-user-code');
 
   if (companyNav) companyNav.textContent = `${companyName} Support`;
-  if (companyTag) companyTag.textContent = `Organization: ${companyName}`;
-  if (welcomeTitle) welcomeTitle.textContent = `Welcome to ${companyName} Support Console`;
-  if (userCodeBadge) userCodeBadge.textContent = `(${user.employeeIdCode || 'TECH-' + user.id})`;
+  if (companyTag) companyTag.textContent = companyName;
+  if (welcomeTitle) welcomeTitle.textContent = 'Support Queue';
+  if (userCodeBadge) userCodeBadge.textContent = user.employeeIdCode || `TECH-${user.id}`;
 
   const unassignedTbody = document.getElementById('unassigned-tickets-tbody');
   const assignedTbody = document.getElementById('assigned-tickets-tbody');
   const staffAlert = document.getElementById('staff-alert');
-  
+
   const countOpenEl = document.getElementById('staff-open-count');
   const countAssignedEl = document.getElementById('staff-assigned-count');
   const countResolvedEl = document.getElementById('staff-resolved-count');
 
   function showStaffAlert(msg, isSuccess = true) {
     if (!staffAlert) return;
-    staffAlert.style.display = 'block';
     staffAlert.textContent = msg;
-    staffAlert.style.background = isSuccess ? 'rgba(48, 209, 88, 0.15)' : 'rgba(255, 69, 58, 0.15)';
-    staffAlert.style.border = isSuccess ? '1px solid rgba(48, 209, 88, 0.35)' : '1px solid rgba(255, 69, 58, 0.35)';
-    staffAlert.style.color = isSuccess ? '#30d158' : '#ff453a';
-
+    staffAlert.className = 'alert-banner is-visible ' + (isSuccess ? 'is-success' : 'is-error');
     setTimeout(() => {
-      staffAlert.style.display = 'none';
+      staffAlert.className = 'alert-banner';
     }, 4500);
+  }
+
+  function formatStatusLabel(status) {
+    if (status === 'IN_PROGRESS') return 'In progress';
+    if (status === 'RESOLVED') return 'Resolved';
+    if (status === 'CLOSED') return 'Closed';
+    return 'Open';
   }
 
   async function loadStaffTickets() {
@@ -105,31 +109,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     countAssignedEl.textContent = myAssigned.length;
     countResolvedEl.textContent = resolvedCount;
 
-    // Render Unassigned Queue
     if (unassigned.length === 0) {
-      unassignedTbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">No unassigned open tickets in triage. All systems operating normally! 🎉</td></tr>`;
+      unassignedTbody.innerHTML = `<tr><td colspan="6" class="table-empty">No unassigned open tickets in the triage queue.</td></tr>`;
     } else {
       unassignedTbody.innerHTML = unassigned.map(ticket => `
         <tr>
-          <td><strong>#${ticket.id}</strong></td>
+          <td><span class="code-chip">#${ticket.id}</span></td>
           <td>
-            <a href="ticket-details.html?id=${ticket.id}" style="font-weight: 600; color: #fff;">
+            <a href="ticket-details.html?id=${ticket.id}" class="row-link">
               ${escapeHtml(ticket.title)}
             </a>
           </td>
-          <td><span class="ai-tag">${ticket.category}</span></td>
+          <td><span class="meta-tag">${ticket.category}</span></td>
           <td>
-            <span class="badge priority-${ticket.priority.toLowerCase()}">
+            <span class="status-badge priority-${ticket.priority.toLowerCase()}">
               ${ticket.priority}
             </span>
           </td>
           <td>${escapeHtml(ticket.employeeName || 'Employee')}</td>
-          <td style="text-align: right;">
-            <div style="display: inline-flex; gap: 0.5rem; justify-content: flex-end;">
-              <button class="btn btn-primary btn-sm" onclick="claimTicket(${ticket.id})">
-                ⚡ Accept Incident
+          <td class="text-right">
+            <div class="flex-end">
+              <button type="button" class="btn btn-primary btn-sm" onclick="claimTicket(${ticket.id})">
+                Accept
               </button>
-              <button class="btn btn-secondary btn-sm" style="color: var(--apple-danger); border-color: rgba(255, 69, 58, 0.3);" onclick="openRejectModal(${ticket.id}, '${escapeHtml(ticket.title).replace(/'/g, "\\'")}')">
+              <button type="button" class="btn btn-danger btn-sm" onclick="openRejectModal(${ticket.id}, '${escapeHtml(ticket.title).replace(/'/g, "\\'")}')">
                 Decline
               </button>
             </div>
@@ -138,53 +141,53 @@ document.addEventListener('DOMContentLoaded', async () => {
       `).join('');
     }
 
-    // Render My Assigned Queue
     if (myAssigned.length === 0) {
-      assignedTbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">You currently have no active assigned incidents. Accept a ticket above to begin troubleshooting.</td></tr>`;
+      assignedTbody.innerHTML = `<tr><td colspan="7" class="table-empty">No incidents assigned to you yet. Accept a ticket above to start.</td></tr>`;
     } else {
-      assignedTbody.innerHTML = myAssigned.map(ticket => `
-        <tr>
-          <td><strong>#${ticket.id}</strong></td>
-          <td>
-            <a href="ticket-details.html?id=${ticket.id}" style="font-weight: 600; color: #fff;">
-              ${escapeHtml(ticket.title)}
-            </a>
-          </td>
-          <td><span class="ai-tag">${ticket.category}</span></td>
-          <td>
-            <span class="badge priority-${ticket.priority.toLowerCase()}">
-              ${ticket.priority}
-            </span>
-          </td>
-          <td>
-            <span class="badge badge-${ticket.status.toLowerCase().replace('_', '')}">
-              ${ticket.status.replace('_', ' ')}
-            </span>
-          </td>
-          <td>${escapeHtml(ticket.employeeName || 'Employee')}</td>
-          <td style="text-align: right;">
-            <div style="display: inline-flex; gap: 0.5rem; justify-content: flex-end;">
-              <a href="ticket-details.html?id=${ticket.id}" class="btn btn-outline btn-sm">
-                Inspect & Chat 🔒
+      assignedTbody.innerHTML = myAssigned.map(ticket => {
+        const statusSlug = ticket.status.toLowerCase().replace('_', '');
+        return `
+          <tr>
+            <td><span class="code-chip">#${ticket.id}</span></td>
+            <td>
+              <a href="ticket-details.html?id=${ticket.id}" class="row-link">
+                ${escapeHtml(ticket.title)}
               </a>
-              <button class="btn btn-secondary btn-sm" style="color: #fbbf24; border-color: rgba(251, 191, 36, 0.3);" onclick="openRejectModal(${ticket.id}, '${escapeHtml(ticket.title).replace(/'/g, "\\'")}')">
-                Re-route
-              </button>
-            </div>
-          </td>
-        </tr>
-      `).join('');
+            </td>
+            <td><span class="meta-tag">${ticket.category}</span></td>
+            <td>
+              <span class="status-badge priority-${ticket.priority.toLowerCase()}">
+                ${ticket.priority}
+              </span>
+            </td>
+            <td>
+              <span class="status-badge badge-${statusSlug}">
+                <span class="status-dot"></span>${formatStatusLabel(ticket.status)}
+              </span>
+            </td>
+            <td>${escapeHtml(ticket.employeeName || 'Employee')}</td>
+            <td class="text-right">
+              <div class="flex-end">
+                <a href="ticket-details.html?id=${ticket.id}" class="btn btn-secondary btn-sm">
+                  Open thread
+                </a>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="openRejectModal(${ticket.id}, '${escapeHtml(ticket.title).replace(/'/g, "\\'")}')">
+                  Re-route
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
   }
 
-  // Global handler to claim ticket
   window.claimTicket = async function(ticketId) {
     await API.updateTicketStatus(ticketId, 'IN_PROGRESS', user.id, user.name);
-    showStaffAlert(`Incident #${ticketId} accepted! You are now assigned as the primary IT Technician.`);
+    showStaffAlert(`Ticket #${ticketId} assigned to you.`, true);
     await loadStaffTickets();
   };
 
-  // Handle Reject / Re-route Form
   const rejectForm = document.getElementById('reject-ticket-form');
   if (rejectForm) {
     rejectForm.addEventListener('submit', async (e) => {
@@ -200,19 +203,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const res = await API.rejectTicket(ticketId, user.id, reason);
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Confirm Re-route';
+      submitBtn.textContent = 'Confirm re-route';
 
       if (res) {
         closeRejectModal();
-        showStaffAlert(`Ticket #${ticketId} declined and returned to open triage pool. Reason logged.`, true);
+        showStaffAlert(`Ticket #${ticketId} returned to the open triage queue.`, true);
         await loadStaffTickets();
       } else {
-        showStaffAlert('Failed to decline ticket. Please retry.', false);
+        showStaffAlert('Failed to re-route ticket.', false);
       }
     });
   }
 
-  // Handle Contact Admin Enquiry Form Submission
   const contactAdminForm = document.getElementById('contact-admin-form');
   if (contactAdminForm) {
     contactAdminForm.addEventListener('submit', async (e) => {
@@ -226,32 +228,29 @@ document.addEventListener('DOMContentLoaded', async () => {
       submitBtn.disabled = true;
       submitBtn.textContent = 'Sending...';
 
-      const res = await API.sendAdminEnquiry({
+      await API.sendAdminEnquiry({
         senderId: user.id,
         senderName: user.name,
         senderEmail: user.email,
-        senderRole: 'STAFF',
+        senderRole: 'IT_STAFF',
         employeeIdCode: techId,
         subject,
         message
       });
 
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Dispatch to Admin';
+      submitBtn.textContent = 'Send enquiry';
 
       if (feedback) {
-        feedback.style.display = 'block';
-        feedback.style.background = 'rgba(48, 209, 88, 0.15)';
-        feedback.style.border = '1px solid rgba(48, 209, 88, 0.35)';
-        feedback.style.color = '#30d158';
-        feedback.innerHTML = '✅ <strong>Message sent to Admin.</strong> Please wait for an administrator response.';
+        feedback.textContent = 'Message sent to administrator. Please wait for a response.';
+        feedback.className = 'alert-banner is-visible is-success';
       }
 
       setTimeout(() => {
         contactAdminForm.reset();
         closeContactAdminModal();
-        showStaffAlert('Your escalation enquiry has been delivered directly to the Administrator mailbox.', true);
-      }, 1800);
+        showStaffAlert('Enquiry delivered to the administrator mailbox.', true);
+      }, 1400);
     });
   }
 

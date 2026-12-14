@@ -17,6 +17,32 @@ const Auth = {
     window.location.href = 'index.html';
   },
 
+  getDashboardUrl(role) {
+    switch (role) {
+      case 'ADMIN':
+        return 'admin-dashboard.html';
+      case 'IT_STAFF':
+      case 'STAFF':
+        return 'staff-dashboard.html';
+      case 'EMPLOYEE':
+      default:
+        return 'employee-dashboard.html';
+    }
+  },
+
+  formatRole(role) {
+    switch (role) {
+      case 'ADMIN':
+        return 'Administrator';
+      case 'IT_STAFF':
+      case 'STAFF':
+        return 'IT technician';
+      case 'EMPLOYEE':
+      default:
+        return 'Employee';
+    }
+  },
+
   requireAuth(allowedRoles = []) {
     const user = this.getUser();
     if (!user) {
@@ -25,35 +51,22 @@ const Auth = {
     }
 
     if (allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
-      alert(`Access denied for role: ${user.role}`);
       this.redirectByRole(user.role);
       return null;
     }
 
-    // Populate user profile info in navbar if elements exist
     const userNameEl = document.getElementById('navbar-user-name');
     const userRoleEl = document.getElementById('navbar-user-role');
     const userAvatarEl = document.getElementById('navbar-user-avatar');
 
     if (userNameEl) userNameEl.textContent = user.name || user.email;
-    if (userRoleEl) userRoleEl.textContent = user.role.replace('_', ' ');
+    if (userRoleEl) userRoleEl.textContent = this.formatRole(user.role);
     if (userAvatarEl) userAvatarEl.textContent = (user.name || user.email).charAt(0).toUpperCase();
 
     return user;
   },
 
   redirectByRole(role) {
-    switch (role) {
-      case 'ADMIN':
-        window.location.href = 'admin-dashboard.html';
-        break;
-      case 'IT_STAFF':
-        window.location.href = 'staff-dashboard.html';
-        break;
-      case 'EMPLOYEE':
-      default:
-        window.location.href = 'employee-dashboard.html';
-        break;
-    }
+    window.location.href = this.getDashboardUrl(role);
   }
 };

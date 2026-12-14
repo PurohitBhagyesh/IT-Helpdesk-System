@@ -3,467 +3,420 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Executive Command Console | AI IT Helpdesk</title>
+  <title>Administrator Console | Helpdesk</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Cupertino Navigation -->
   <nav class="navbar">
-    <a href="admin-dashboard.html" class="brand">
-      <div class="brand-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-        </svg>
-      </div>
-      <span id="nav-company-name">Enterprise Intelligence</span>
-    </a>
-    <div class="nav-links">
-      <div class="user-badge">
-        <div class="user-avatar" id="navbar-user-avatar" style="background: linear-gradient(135deg, #ef4444, #f43f5e);">A</div>
-        <div style="display: flex; flex-direction: column;">
-          <span id="navbar-user-name" style="font-weight: 600; font-size: 0.9rem; line-height: 1.2;">Administrator</span>
-          <span style="color: var(--apple-danger); font-size: 0.72rem; font-weight: 500;" id="navbar-user-role">Admin Authority</span>
+    <div class="navbar-inner">
+      <a href="admin-dashboard.html" class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
         </div>
+        <span id="nav-company-name">Helpdesk Admin</span>
+      </a>
+
+      <div class="nav-actions">
+        <div class="user-pill">
+          <div class="user-avatar" id="navbar-user-avatar">A</div>
+          <span id="navbar-user-name">Administrator</span>
+          <span class="user-code" id="navbar-user-role">Admin</span>
+        </div>
+
+        <button type="button" onclick="Auth.logout()" class="btn btn-ghost btn-sm">
+          Sign out
+        </button>
       </div>
-      <button onclick="Auth.logout()" class="btn btn-outline btn-sm">
-        Sign Out
-      </button>
     </div>
   </nav>
 
-  <div class="container">
-    <!-- Apple Hero Header -->
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 2rem;">
+  <main class="container">
+    <div class="page-header">
       <div>
-        <div class="ai-tag" style="margin-bottom: 0.6rem; display: inline-flex;" id="admin-org-tag">Organization: Acme Global Technologies</div>
-        <h2 style="letter-spacing: -0.03em;" id="admin-welcome-heading">Executive Command Center</h2>
-        <p style="max-width: 650px;">Manage company-wide incident telemetry, govern employee and IT technician accounts, and monitor administrative escalations.</p>
+        <div class="page-meta" id="admin-org-tag">Organization</div>
+        <h2 id="admin-welcome-heading">Operations Overview</h2>
+        <p class="page-subtitle">Monitor incident distribution, manage employee and technician accounts, and resolve incoming enquiries.</p>
       </div>
 
-      <!-- Cupertino View Switcher -->
-      <div class="segmented-control" style="margin: 0; min-width: 480px;">
-        <button type="button" class="segment-btn active" id="view-analytics-btn" onclick="switchAdminView('analytics')">
-          📊 Incident Telemetry
+      <div class="segmented" role="tablist" aria-label="Administrator views">
+        <button type="button" class="segmented-tab active" id="view-analytics-btn" onclick="switchAdminView('analytics')">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Analytics
         </button>
-        <button type="button" class="segment-btn" id="view-users-btn" onclick="switchAdminView('users')">
-          👥 Team Settings & Directory
+        <button type="button" class="segmented-tab" id="view-users-btn" onclick="switchAdminView('users')">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Users
         </button>
-        <button type="button" class="segment-btn" id="view-enquiries-btn" onclick="switchAdminView('enquiries')">
-          📬 Admin Mailbox <span id="enquiry-nav-badge" style="display: none; background: var(--apple-danger); color: #fff; padding: 0.1rem 0.4rem; border-radius: var(--radius-full); font-size: 0.7rem; margin-left: 0.35rem;">0</span>
+        <button type="button" class="segmented-tab" id="view-enquiries-btn" onclick="switchAdminView('enquiries')">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Mailbox
+          <span id="enquiry-nav-badge" class="code-chip" style="display: none; height: 20px; padding: 0 6px; font-size: 11px; color: var(--accent-text);">0</span>
         </button>
       </div>
     </div>
 
-    <!-- Alert / Toast Banner -->
-    <div id="admin-alert" style="display: none; padding: 0.85rem 1.25rem; border-radius: var(--radius-sm); font-size: 0.875rem; margin-bottom: 1.75rem;"></div>
+    <div id="admin-alert" class="alert-banner" role="alert"></div>
 
-    <!-- ========================================================================= -->
-    <!-- VIEW 1: Incident Telemetry & Analytics -->
-    <!-- ========================================================================= -->
-    <div id="section-analytics">
-      <!-- Apple Stats KPI Grid -->
+    <!-- VIEW 1: Analytics & Incident Ledger -->
+    <section id="section-analytics">
       <div class="stats-grid">
         <div class="stat-card">
-          <div class="stat-info">
-            <h4>Total Incidents</h4>
-            <div class="stat-value" id="admin-total-tickets">0</div>
-          </div>
-          <div class="stat-icon" style="color: var(--apple-blue);">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-          </div>
+          <div class="stat-label">Total incidents</div>
+          <div class="stat-value" id="admin-total-tickets">0</div>
+          <div class="stat-note">Recorded in system</div>
         </div>
         <div class="stat-card">
-          <div class="stat-info">
-            <h4>Open / Triage</h4>
-            <div class="stat-value" style="color: #60a5fa;" id="admin-open-tickets">0</div>
-          </div>
-          <div class="stat-icon" style="color: #60a5fa;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-          </div>
+          <div class="stat-label">Open</div>
+          <div class="stat-value is-accent" id="admin-open-tickets">0</div>
+          <div class="stat-note">Unassigned triage</div>
         </div>
         <div class="stat-card">
-          <div class="stat-info">
-            <h4>In Active Progress</h4>
-            <div class="stat-value" style="color: #fbbf24;" id="admin-progress-tickets">0</div>
-          </div>
-          <div class="stat-icon" style="color: #fbbf24;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-          </div>
+          <div class="stat-label">In progress</div>
+          <div class="stat-value" id="admin-progress-tickets">0</div>
+          <div class="stat-note">Active with IT staff</div>
         </div>
         <div class="stat-card">
-          <div class="stat-info">
-            <h4>Resolved Total</h4>
-            <div class="stat-value" style="color: #30d158;" id="admin-resolved-tickets">0</div>
-          </div>
-          <div class="stat-icon" style="color: #30d158;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-          </div>
+          <div class="stat-label">Resolved</div>
+          <div class="stat-value" id="admin-resolved-tickets">0</div>
+          <div class="stat-note">Completed fixes</div>
         </div>
         <div class="stat-card">
-          <div class="stat-info">
-            <h4>SLA Resolution Rate</h4>
-            <div class="stat-value" style="color: #a78bfa;" id="admin-resolution-rate">0%</div>
-          </div>
-          <div class="stat-icon" style="color: #a78bfa;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
-          </div>
+          <div class="stat-label">Resolution rate</div>
+          <div class="stat-value" id="admin-resolution-rate">0%</div>
+          <div class="stat-note">Resolved of total</div>
         </div>
       </div>
 
-      <!-- Analytics Breakdown Grid -->
-      <div class="grid-equal-2col">
-        <!-- Category Breakdown Card -->
-        <div class="table-card" style="padding: 1.75rem;">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem;">
-            <h3 style="font-size: 1.15rem;">Incidents by Category</h3>
-            <span class="ai-tag">NLP Classification</span>
+      <!-- Asymmetric Breakdown Grid (2fr Category Lead Chart + 1fr Priority List) -->
+      <div class="grid-analytics">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Incidents by category</h3>
+              <p class="card-subtitle">Automated classification distribution across support domains</p>
+            </div>
+            <span class="meta-tag">Classification</span>
           </div>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">Volume of tickets mapped across enterprise categories</p>
-          <div id="category-bars" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+          <div id="category-bars" class="bar-list"></div>
         </div>
 
-        <!-- Priority Breakdown Card -->
-        <div class="table-card" style="padding: 1.75rem;">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem;">
-            <h3 style="font-size: 1.15rem;">Incidents by Priority</h3>
-            <span class="ai-tag">Severity Weight</span>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Priority breakdown</h3>
+              <p class="card-subtitle">Share across severity levels</p>
+            </div>
           </div>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">Distribution across urgency levels</p>
-          <div id="priority-bars" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+          <div id="priority-bars" class="bar-list"></div>
         </div>
       </div>
 
-      <!-- Master Incident Log Table -->
-      <div class="table-card">
-        <div class="table-header">
+      <!-- Organization Incident Ledger -->
+      <div class="card card-flush">
+        <div class="card-header">
           <div>
-            <h3 style="font-size: 1.15rem;">Organization Incident Audit</h3>
-            <span style="font-size: 0.85rem; color: var(--text-muted);">Real-time ledger of all submitted support tickets</span>
+            <h3 class="card-title">Organization incident ledger</h3>
+            <p class="card-subtitle">All support tickets across employees and technicians</p>
           </div>
-          <span class="badge badge-open">Real-Time</span>
         </div>
 
         <div class="table-responsive">
-          <table class="custom-table">
+          <table class="data-table">
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Incident Summary</th>
-                <th>AI Category</th>
+                <th>Summary</th>
+                <th>Category</th>
                 <th>Priority</th>
                 <th>Status</th>
                 <th>Employee</th>
                 <th>Assignee</th>
-                <th>Action</th>
+                <th class="text-right">Action</th>
               </tr>
             </thead>
             <tbody id="all-tickets-tbody"></tbody>
           </table>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- ========================================================================= -->
-    <!-- VIEW 2: Team Settings & User Provisioning (Employee & IT Technician) -->
-    <!-- ========================================================================= -->
-    <div id="section-users" style="display: none;">
-      
-      <!-- Top Grid: Provision Form + Organization Info Card -->
-      <div class="grid-equal-2col" style="align-items: start; margin-bottom: 2rem;">
-        
-        <!-- Account Provisioning Card -->
-        <div class="table-card" style="padding: 1.75rem;">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem;">
-            <h3 style="font-size: 1.15rem;">Create Team Account</h3>
-            <span class="badge badge-open" id="prov-role-badge">👤 Employee Tier</span>
+    <!-- VIEW 2: Team Provisioning & User Directory -->
+    <section id="section-users" style="display: none;">
+      <div class="grid-2col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Provision account</h3>
+              <p class="card-subtitle">Create credentials under <span id="prov-company-label">Organization</span></p>
+            </div>
+            <span class="status-badge badge-resolved" id="prov-role-badge">Employee</span>
           </div>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
-            Issue corporate credentials for Employees or IT Technicians under <strong id="prov-company-label" style="color: #fff;">Acme Global</strong>.
-          </p>
 
           <form id="provision-user-form">
-            <!-- Role Selector Tabs -->
-            <div class="form-group" style="margin-bottom: 1.15rem;">
-              <label>Select Account Type to Create:</label>
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.35rem;">
+            <div class="form-group">
+              <label>Account role</label>
+              <div class="form-row-2">
                 <button type="button" id="role-toggle-emp" class="btn btn-primary btn-sm" onclick="setProvisionRole('EMPLOYEE')">
-                  👤 EMPLOYEE (User)
+                  Employee
                 </button>
-                <button type="button" id="role-toggle-tech" class="btn btn-secondary btn-sm" onclick="setProvisionRole('STAFF')">
-                  🛠️ IT TECHNICIAN (Support)
+                <button type="button" id="role-toggle-tech" class="btn btn-secondary btn-sm" onclick="setProvisionRole('IT_STAFF')">
+                  IT technician
                 </button>
               </div>
               <input type="hidden" id="prov-role" value="EMPLOYEE">
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="form-row-2">
               <div class="form-group">
-                <label for="prov-name" id="label-prov-name">Employee Full Name (Username)</label>
-                <input type="text" id="prov-name" class="form-control" placeholder="e.g. John Doe" required>
+                <label for="prov-name" id="label-prov-name">Employee name</label>
+                <input type="text" id="prov-name" class="form-control" placeholder="John Doe" required>
               </div>
               <div class="form-group">
-                <label for="prov-idcode" id="label-prov-idcode">Employee ID Code</label>
-                <input type="text" id="prov-idcode" class="form-control" placeholder="EMP-1050" required>
-              </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-              <div class="form-group">
-                <label for="prov-email">Corporate Email Address</label>
-                <input type="email" id="prov-email" class="form-control" placeholder="john.doe@company.corp" required>
-              </div>
-              <div class="form-group">
-                <label for="prov-password">Assigned Password (Min 6 chars)</label>
-                <input type="password" id="prov-password" class="form-control" placeholder="••••••••" required minlength="6">
+                <label for="prov-idcode" id="label-prov-idcode">Employee ID code</label>
+                <input type="text" id="prov-idcode" class="form-control mono" placeholder="EMP-1050" required>
               </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="form-row-2">
               <div class="form-group">
-                <label for="prov-dept">Department / Field</label>
-                <input type="text" id="prov-dept" class="form-control" placeholder="e.g. Finance / Engineering" required>
+                <label for="prov-email">Corporate email</label>
+                <input type="email" id="prov-email" class="form-control" placeholder="john.doe@company.com" required>
               </div>
               <div class="form-group">
-                <label for="prov-joindate">Date of Joining</label>
+                <label for="prov-password">Password</label>
+                <input type="password" id="prov-password" class="form-control" placeholder="Min 6 characters" required minlength="6">
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="prov-dept">Department</label>
+                <input type="text" id="prov-dept" class="form-control" placeholder="Engineering" required>
+              </div>
+              <div class="form-group">
+                <label for="prov-joindate">Join date</label>
                 <input type="date" id="prov-joindate" class="form-control" required>
               </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="form-row-2">
               <div class="form-group">
-                <label for="prov-designation" id="label-prov-designation">Designation / Role Title</label>
-                <input type="text" id="prov-designation" class="form-control" placeholder="e.g. Senior Financial Analyst">
+                <label for="prov-designation" id="label-prov-designation">Designation</label>
+                <input type="text" id="prov-designation" class="form-control" placeholder="Software Analyst">
               </div>
               <div class="form-group">
-                <label for="prov-phone">Phone / Extension</label>
-                <input type="tel" id="prov-phone" class="form-control" placeholder="+1 (800) 555-0144">
+                <label for="prov-phone">Phone</label>
+                <input type="tel" id="prov-phone" class="form-control" placeholder="+1 800 555 0144">
               </div>
             </div>
 
-            <!-- Technician-Specific Dynamic Fields -->
-            <div id="tech-fields-container" style="display: none; background: rgba(0, 113, 227, 0.08); border: 1px solid rgba(0, 113, 227, 0.25); border-radius: var(--radius-sm); padding: 0.85rem; margin-bottom: 1rem;">
-              <div style="font-size: 0.8rem; font-weight: 700; color: #60a5fa; margin-bottom: 0.5rem;">
-                🛠️ IT Technician Qualification Fields:
-              </div>
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div id="tech-fields-container" class="sub-panel" style="display: none;">
+              <div class="sub-panel-title">Technician qualifications</div>
+              <div class="form-row-2">
                 <div class="form-group" style="margin-bottom: 0;">
-                  <label for="prov-experience">Years of Experience</label>
-                  <input type="text" id="prov-experience" class="form-control" placeholder="e.g. 5 Years Technical Support">
+                  <label for="prov-experience">Experience</label>
+                  <input type="text" id="prov-experience" class="form-control" placeholder="5 years">
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
-                  <label for="prov-specialization">Specialization / Certifications</label>
-                  <input type="text" id="prov-specialization" class="form-control" placeholder="e.g. Cisco CCNA, Hardware Diagnostics">
+                  <label for="prov-specialization">Specialization</label>
+                  <input type="text" id="prov-specialization" class="form-control" placeholder="Cisco CCNA, Hardware">
                 </div>
               </div>
             </div>
 
-            <button type="submit" id="prov-submit-btn" class="btn btn-primary btn-block" style="margin-top: 0.5rem;">
-              Create Corporate Account
+            <button type="submit" id="prov-submit-btn" class="btn btn-primary btn-block">
+              Create account
             </button>
           </form>
         </div>
 
-        <!-- Directory Summary Info Card -->
-        <div class="table-card" style="padding: 1.75rem;">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem;">
-            <h3 style="font-size: 1.15rem;">Corporate Organization Roster</h3>
-            <span class="ai-tag">RBAC Security</span>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Directory rules</h3>
+              <p class="card-subtitle">Role-based access and identity governance</p>
+            </div>
+            <span class="meta-tag">RBAC</span>
           </div>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
-            Accounts registered under your corporate organization with interactive management controls.
-          </p>
 
-          <div style="display: flex; flex-direction: column; gap: 1rem; font-size: 0.875rem; color: var(--text-secondary);">
-            <div style="display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.85rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-sm); border: 1px solid var(--apple-glass-border);">
-              <span style="font-size: 1.1rem; color: var(--apple-blue);">🏢</span>
+          <div class="info-list">
+            <div class="info-item">
+              <svg class="icon" viewBox="0 0 24 24" style="color: var(--text-secondary); margin-top: 2px;"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
               <div>
-                <strong style="color: #fff;">Registered Company</strong>
-                <p style="font-size: 0.8rem; margin-top: 0.2rem; color: var(--text-muted);">
-                  All accounts belong to <span id="info-company-name" style="color: #60a5fa; font-weight: 600;">Acme Global Technologies</span>.
-                </p>
+                <strong>Organization scope</strong>
+                <p>All provisioned accounts belong to <span id="info-company-name">Acme Global Technologies</span>.</p>
               </div>
             </div>
-
-            <div style="display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.85rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-sm); border: 1px solid var(--apple-glass-border);">
-              <span style="font-size: 1.1rem; color: var(--apple-green);">👆</span>
+            <div class="info-item">
+              <svg class="icon" viewBox="0 0 24 24" style="color: var(--text-secondary); margin-top: 2px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
               <div>
-                <strong style="color: #fff;">Interactive User Profiles</strong>
-                <p style="font-size: 0.8rem; margin-top: 0.2rem; color: var(--text-muted);">
-                  Click or touch any user row in the directory below to view all profile details, edit fields, or delete the account.
-                </p>
+                <strong>Inline profile editing</strong>
+                <p>Select any row in the directory table below to inspect attributes, update fields, or revoke access.</p>
               </div>
             </div>
-
-            <div style="display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.85rem; background: rgba(255,255,255,0.03); border-radius: var(--radius-sm); border: 1px solid var(--apple-glass-border);">
-              <span style="font-size: 1.1rem; color: #fbbf24;">⚡</span>
+            <div class="info-item">
+              <svg class="icon" viewBox="0 0 24 24" style="color: var(--text-secondary); margin-top: 2px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               <div>
-                <strong style="color: #fff;">3 Governed Roles</strong>
-                <p style="font-size: 0.8rem; margin-top: 0.2rem; color: var(--text-muted);">
-                  <strong>ADMIN</strong> (Command Authority), <strong>EMPLOYEE</strong> (Incident Submitter), and <strong>IT TECHNICIAN</strong> (Support Engineer).
-                </p>
+                <strong>Three system roles</strong>
+                <p>ADMIN oversees analytics and users, EMPLOYEE submits tickets, and IT_STAFF resolves assigned incidents.</p>
               </div>
             </div>
           </div>
         </div>
-
       </div>
 
-      <!-- Master User Directory Table -->
-      <div class="table-card">
-        <div class="table-header">
+      <div class="card card-flush">
+        <div class="card-header">
           <div>
-            <h3 style="font-size: 1.15rem;">Corporate User Directory</h3>
-            <span style="font-size: 0.85rem; color: var(--text-muted);">Touch or click any row to inspect complete details, edit attributes, or revoke access</span>
+            <h3 class="card-title">User directory</h3>
+            <p class="card-subtitle">Click a row to edit profile details or reset password</p>
           </div>
-          <div class="badge badge-open" id="user-count-badge">0 Active Accounts</div>
+          <span class="meta-tag" id="user-count-badge">0 accounts</span>
         </div>
 
         <div class="table-responsive">
-          <table class="custom-table">
+          <table class="data-table">
             <thead>
               <tr>
-                <th>ID Code</th>
-                <th>Identity & Contact</th>
-                <th>Assigned Email</th>
-                <th>Department / Field</th>
-                <th>Role Tier</th>
-                <th>Experience / Title</th>
-                <th style="text-align: right;">Actions</th>
+                <th>ID code</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Role</th>
+                <th>Title / experience</th>
+                <th class="text-right">Action</th>
               </tr>
             </thead>
-            <tbody id="user-directory-tbody">
-              <!-- Populated by admin.js -->
-            </tbody>
+            <tbody id="user-directory-tbody"></tbody>
           </table>
         </div>
       </div>
+    </section>
 
-    </div>
-
-    <!-- ========================================================================= -->
-    <!-- VIEW 3: Admin Enquiry Mailbox (Direct Contact Admin Inbox) -->
-    <!-- ========================================================================= -->
-    <div id="section-enquiries" style="display: none;">
-      <div class="table-card">
-        <div class="table-header">
+    <!-- VIEW 3: Administrator Enquiry Mailbox -->
+    <section id="section-enquiries" style="display: none;">
+      <div class="card card-flush">
+        <div class="card-header">
           <div>
-            <h3 style="font-size: 1.15rem;">Official Administrator Enquiry Mailbox</h3>
-            <span style="font-size: 0.85rem; color: var(--text-muted);">Direct inquiries, escalation notices, and messages sent by Employees and IT Technicians</span>
+            <h3 class="card-title">Administrator mailbox</h3>
+            <p class="card-subtitle">Direct enquiries and escalations from employees and technicians</p>
           </div>
-          <div class="badge badge-open" id="enquiry-count-badge">0 Enquiries</div>
+          <span class="meta-tag" id="enquiry-count-badge">0 enquiries</span>
         </div>
 
         <div class="table-responsive">
-          <table class="custom-table">
+          <table class="data-table">
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Employee / Tech ID</th>
-                <th>Sender Identity</th>
-                <th>Sender Role</th>
+                <th>Code</th>
+                <th>Sender</th>
+                <th>Role</th>
                 <th>Subject</th>
-                <th>Message Content</th>
+                <th>Message</th>
                 <th>Submitted</th>
                 <th>Status</th>
-                <th style="text-align: right;">Action</th>
+                <th class="text-right">Action</th>
               </tr>
             </thead>
-            <tbody id="enquiries-tbody">
-              <!-- Populated by admin.js -->
-            </tbody>
+            <tbody id="enquiries-tbody"></tbody>
           </table>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  <!-- ========================================================================= -->
-  <!-- Cupertino Modal: Comprehensive User Profile, Edit & Delete Modal -->
-  <!-- ========================================================================= -->
-  <div class="apple-modal-overlay" id="user-profile-modal">
-    <div class="apple-modal" style="max-width: 620px;">
-      <div class="apple-modal-header">
+  <!-- User Profile Edit / Delete Modal -->
+  <div class="modal-overlay" id="user-profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-dialog modal-wide">
+      <div class="modal-header">
         <div>
-          <h3 style="font-size: 1.25rem;" id="profile-modal-title">Corporate User Profile</h3>
-          <span style="font-size: 0.825rem; color: var(--text-muted);" id="profile-modal-subtitle">View and update user details</span>
+          <h3 id="profile-modal-title">User profile</h3>
+          <p id="profile-modal-subtitle">Inspect and update account attributes</p>
         </div>
-        <button class="apple-modal-close" onclick="closeProfileModal()">&times;</button>
+        <button type="button" class="modal-close" onclick="closeProfileModal()" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
 
       <form id="edit-user-form">
         <input type="hidden" id="edit-user-id">
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+        <div class="form-row-2">
           <div class="form-group">
-            <label for="edit-user-name">Full Name (Username)</label>
+            <label for="edit-user-name">Full name</label>
             <input type="text" id="edit-user-name" class="form-control" required>
           </div>
           <div class="form-group">
-            <label for="edit-user-idcode">ID Code</label>
-            <input type="text" id="edit-user-idcode" class="form-control">
+            <label for="edit-user-idcode">ID code</label>
+            <input type="text" id="edit-user-idcode" class="form-control mono">
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+        <div class="form-row-2">
           <div class="form-group">
-            <label for="edit-user-email">Corporate Email</label>
+            <label for="edit-user-email">Corporate email</label>
             <input type="email" id="edit-user-email" class="form-control" required>
           </div>
           <div class="form-group">
-            <label for="edit-user-role">Role Tier</label>
+            <label for="edit-user-role">Role</label>
             <select id="edit-user-role" class="form-control">
-              <option value="EMPLOYEE">👤 EMPLOYEE</option>
-              <option value="STAFF">🛠️ IT TECHNICIAN</option>
-              <option value="ADMIN">🛡️ ADMINISTRATOR</option>
+              <option value="EMPLOYEE">Employee</option>
+              <option value="IT_STAFF">IT technician</option>
+              <option value="ADMIN">Administrator</option>
             </select>
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+        <div class="form-row-2">
           <div class="form-group">
-            <label for="edit-user-dept">Department / Field</label>
+            <label for="edit-user-dept">Department</label>
             <input type="text" id="edit-user-dept" class="form-control">
           </div>
           <div class="form-group">
-            <label for="edit-user-joindate">Date of Joining</label>
+            <label for="edit-user-joindate">Join date</label>
             <input type="date" id="edit-user-joindate" class="form-control">
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+        <div class="form-row-2">
           <div class="form-group">
-            <label for="edit-user-designation">Designation / Title</label>
+            <label for="edit-user-designation">Designation</label>
             <input type="text" id="edit-user-designation" class="form-control">
           </div>
           <div class="form-group">
-            <label for="edit-user-phone">Phone / Contact</label>
+            <label for="edit-user-phone">Phone</label>
             <input type="tel" id="edit-user-phone" class="form-control">
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+        <div class="form-row-2">
           <div class="form-group">
             <label for="edit-user-experience">Experience</label>
-            <input type="text" id="edit-user-experience" class="form-control" placeholder="e.g. 5 Years">
+            <input type="text" id="edit-user-experience" class="form-control" placeholder="5 years">
           </div>
           <div class="form-group">
-            <label for="edit-user-specialization">Specialization / Certifications</label>
-            <input type="text" id="edit-user-specialization" class="form-control" placeholder="e.g. Cisco CCNA">
+            <label for="edit-user-specialization">Specialization</label>
+            <input type="text" id="edit-user-specialization" class="form-control" placeholder="Cisco CCNA">
           </div>
         </div>
 
         <div class="form-group">
-          <label for="edit-user-password">Assign New Password (Leave blank to keep unchanged)</label>
-          <input type="password" id="edit-user-password" class="form-control" placeholder="••••••••" minlength="6">
+          <label for="edit-user-password">New password (leave blank to keep current)</label>
+          <input type="password" id="edit-user-password" class="form-control" placeholder="Min 6 characters" minlength="6">
         </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--apple-glass-border);">
-          <button type="button" class="btn btn-secondary btn-sm" style="color: var(--apple-danger); border-color: rgba(255, 69, 58, 0.3);" id="delete-user-btn" onclick="handleDeleteCurrentModalUser()">
-            🗑️ Delete Permanently
+        <div class="modal-footer modal-footer-split">
+          <button type="button" class="btn btn-danger btn-sm" id="delete-user-btn" onclick="handleDeleteCurrentModalUser()">
+            Delete account
           </button>
-          <div style="display: flex; gap: 0.5rem;">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="closeProfileModal()">Cancel</button>
-            <button type="submit" id="edit-user-submit-btn" class="btn btn-primary btn-sm">Save Changes</button>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-secondary" onclick="closeProfileModal()">Cancel</button>
+            <button type="submit" id="edit-user-submit-btn" class="btn btn-primary">Save changes</button>
           </div>
         </div>
       </form>
