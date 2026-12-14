@@ -147,6 +147,10 @@ export function LoginPage({ onLogin }) {
               <strong>Operations analytics</strong>
               <span>Track incident volume, category share, and priority distribution live</span>
             </div>
+            <div className="auth-summary-row">
+              <strong>Team administration</strong>
+              <span>Enroll organizations, manage user accounts, and resolve admin enquiries</span>
+            </div>
           </div>
         </div>
       </div>
