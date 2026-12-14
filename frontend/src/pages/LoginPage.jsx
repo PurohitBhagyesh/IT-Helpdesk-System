@@ -424,7 +424,7 @@ export function LoginPage({ onLogin }) {
                       setRegUsername(e.target.value);
                       if (regErrors.username) setRegErrors((prev) => ({ ...prev, username: '' }));
                     }}
-                    placeholder="Alex Morgan"
+                    placeholder="Admin name"
                     aria-invalid={Boolean(regErrors.username)}
                   />
                   {regErrors.username && <div className="field-error" role="alert">{regErrors.username}</div>}
