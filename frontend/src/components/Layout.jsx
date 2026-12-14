@@ -222,27 +222,6 @@ export function Layout({ user, onLogout }) {
               </button>
             </div>
           </form>
-
-          {myEnquiries.length > 0 && (
-            <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--border-hairline)' }}>
-              <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 10 }}>
-                Your sent messages
-              </div>
-              <div className="meta-list">
-                {myEnquiries.slice(0, 5).map((item) => {
-                  const isMarked = item.status === 'MARKED' || item.status === 'RESOLVED';
-                  return (
-                    <div key={item._id} className="meta-row">
-                      <span style={{ color: 'var(--text-primary)' }}>{item.subject}</span>
-                      <span className={`status-badge ${isMarked ? 'badge-resolved' : 'badge-inprogress'}`}>
-                        {isMarked ? 'Marked' : 'Pending'}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </Modal>
       )}
     </div>
