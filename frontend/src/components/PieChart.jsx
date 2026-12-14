@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-const DEFAULT_PALETTE = ['#3b82f6', '#4cc38a', '#eab308', '#a855f7', '#e5484d'];
+const DEFAULT_PALETTE = ['#fafafa', '#b4b4bd', '#71717a', '#3f3f46', '#27272a'];
 
 export function PieChart({ data, colors = {}, labels = {} }) {
   const [activeKey, setActiveKey] = useState(null);
