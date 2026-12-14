@@ -5,7 +5,8 @@ A web-based IT incident intake, rule-based triage, and ticket management platfor
 1. **Spring Boot 3 (Java 17) + Vanilla HTML/CSS/JS** (root `backend/` & `frontend/`) — Minor Project (`DI05000341`)
 2. **MERN Stack (MongoDB, Express.js, React 18, Node.js, Bootstrap 5)** (`mern-edition/`) — Skill-Based Training (`DI05000011`)
 
-Live Minor Project Frontend (GitHub Pages): https://purohitbhagyesh.github.io/ai-it-helpdesk-system/
+Live Minor Project Frontend (GitHub Pages): https://purohitbhagyesh.github.io/ai-it-helpdesk-system/  
+Live MERN Stack Frontend (Vercel): https://ai-it-helpdesk-mern.vercel.app/
 
 ---
 
