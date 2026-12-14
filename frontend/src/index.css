@@ -955,6 +955,36 @@ textarea.form-control {
   border-top: 1px solid var(--border-hairline);
 }
 
+.auth-summary-list {
+  margin-top: 36px;
+  max-width: 480px;
+}
+
+.auth-summary-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 16px;
+  padding: 15px 0;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 13px;
+  align-items: baseline;
+}
+
+.auth-summary-row:last-child {
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.auth-summary-row strong {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.auth-summary-row span {
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
 .auth-right {
   background-color: var(--bg-page);
   display: flex;

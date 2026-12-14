@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { BrandLogo } from '../components/BrandLogo';
 import { getHomePath } from '../components/Layout';
-import { Hero3DSystem } from '../components/SystemScene3D';
 
 const DEPARTMENTS = [
   'IT Operations',
@@ -128,19 +127,31 @@ export function LoginPage({ onLogin }) {
         </div>
 
         <div>
-          <div style={{ maxWidth: 500 }}>
+          <div style={{ maxWidth: 480 }}>
             <h1 style={{ marginBottom: 14 }}>Enterprise IT support and incident operations</h1>
-            <p style={{ fontSize: 15, lineHeight: 1.6 }}>
+            <p style={{ fontSize: 15, lineHeight: 1.65 }}>
               Report technical issues, coordinate IT technicians, and track resolution analytics in an executive dark workspace.
             </p>
           </div>
 
-          <Hero3DSystem />
+          <div className="auth-summary-list">
+            <div className="auth-summary-row">
+              <strong>Incident submission</strong>
+              <span>Structured tickets routed directly into the helpdesk queue</span>
+            </div>
+            <div className="auth-summary-row">
+              <strong>Technician dispatch</strong>
+              <span>Assign ownership, reply in thread, and document final fixes</span>
+            </div>
+            <div className="auth-summary-row">
+              <strong>Operations overview</strong>
+              <span>Monitor workload, category split, and resolution rates</span>
+            </div>
+          </div>
         </div>
 
         <div className="auth-left-footer">
           <span>IT Helpdesk System</span>
-          <span>MIT License</span>
         </div>
       </div>
 
