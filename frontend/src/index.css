@@ -170,16 +170,16 @@ a:hover {
 .brand-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
 }
 
 .brand-mark {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-control);
-  background: linear-gradient(180deg, #222228 0%, #131317 100%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(165deg, #27272f 0%, #121216 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 16px rgba(0, 0, 0, 0.42);
   color: var(--text-primary);
   display: inline-flex;
   align-items: center;
@@ -195,8 +195,8 @@ a:hover {
 }
 
 .brand-svg {
-  width: 20px;
-  height: 20px;
+  width: 21px;
+  height: 21px;
   display: block;
 }
 
@@ -204,21 +204,47 @@ a:hover {
   font-family: var(--font-display);
   display: inline-flex;
   align-items: baseline;
-  gap: 10px;
-  font-size: 15.5px;
+  gap: 12px;
+  font-size: 18px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.brand-wrap.is-lg {
+  gap: 16px;
+}
+
+.brand-wrap.is-lg .brand-mark {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+}
+
+.brand-wrap.is-lg .brand-svg {
+  width: 32px;
+  height: 32px;
+}
+
+.brand-wrap.is-lg .brand-text {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 .brand-sub {
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 400;
   letter-spacing: 0;
   color: var(--text-muted);
-  padding-left: 10px;
+  padding-left: 12px;
   border-left: 1px solid var(--border-hairline);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Navbar (Executive Shell Header) */
@@ -1166,19 +1192,37 @@ textarea.form-control {
   .auth-split { grid-template-columns: 1fr; }
   .auth-left { display: none; }
   .auth-mobile-brand { display: flex; justify-content: center; }
+  .brand-sub { max-width: 150px; }
 }
 
 @media (max-width: 768px) {
   .app-shell { padding: 24px 16px 40px; }
   .navbar-inner { padding: 0 16px; }
+  .brand-mark { width: 32px; height: 32px; }
+  .brand-svg { width: 18px; height: 18px; }
+  .brand-text { font-size: 16px; }
+  .brand-wrap.is-lg { gap: 14px; }
+  .brand-wrap.is-lg .brand-mark { width: 46px; height: 46px; border-radius: 11px; }
+  .brand-wrap.is-lg .brand-svg { width: 27px; height: 27px; }
+  .brand-wrap.is-lg .brand-text { font-size: clamp(22px, 5.8vw, 26px); }
+  .brand-sub,
+  .user-pill .user-code { display: none; }
   .ticket-form-grid { grid-template-columns: 1fr; }
   .pie-layout { grid-template-columns: 1fr; justify-items: center; }
   .pie-legend { width: 100%; }
   .kpi-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 600px) {
+  .navbar { height: auto; min-height: 58px; }
+  .navbar-inner { flex-wrap: wrap; padding: 10px 16px; gap: 10px; }
+  .nav-actions { margin-left: auto; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .user-pill { height: 32px; padding: 0 10px 0 6px; font-size: 12.5px; }
+  .btn-sm { padding: 0 10px; font-size: 12.5px; }
+  .auth-right { padding: 24px 16px; }
+  .auth-card { padding: 24px 18px; }
   .form-row-2 { grid-template-columns: 1fr; }
-  .user-pill .user-code,
-  .brand-sub { display: none; }
+  .page-header h2 { font-size: 21px; }
+  .stat-card { padding: 16px; }
+  .stat-value { font-size: 24px; }
 }

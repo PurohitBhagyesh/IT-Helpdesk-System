@@ -1,16 +1,16 @@
-export function BrandLogo({ subtitle }) {
+export function BrandLogo({ subtitle, size = 'md' }) {
   return (
-    <span className="brand-wrap">
+    <span className={`brand-wrap ${size === 'lg' ? 'is-lg' : ''}`}>
       <span className="brand-mark" aria-hidden="true">
         <svg className="brand-svg" viewBox="0 0 24 24" fill="none">
           <path
-            d="M6.25 3.25H17.75L20.75 6.25V17.75L17.75 20.75H6.25L3.25 17.75V6.25L6.25 3.25Z"
-            stroke="currentColor"
-            strokeOpacity="0.28"
-            strokeWidth="1.25"
+            d="M6.6 5.5H8.8V18.5H5.5V6.6L6.6 5.5Z"
+            fill="currentColor"
           />
-          <rect x="7.1" y="7.75" width="2.2" height="8.5" rx="0.4" fill="currentColor" />
-          <path d="M10.9 7.75H16.9V9.9H15V16.25H12.8V9.9H10.9V7.75Z" fill="currentColor" />
+          <path
+            d="M10.8 5.5H18.5V7.9L17.6 8.8H15.85V18.5H12.65V8.8H10.8V5.5Z"
+            fill="currentColor"
+          />
         </svg>
       </span>
       <span className="brand-text">

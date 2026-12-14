@@ -123,7 +123,7 @@ export function LoginPage({ onLogin }) {
     <div className="auth-split">
       <div className="auth-left">
         <div className="brand">
-          <BrandLogo />
+          <BrandLogo size="lg" />
         </div>
 
         <div className="auth-left-body">
@@ -158,7 +158,7 @@ export function LoginPage({ onLogin }) {
       <div className="auth-right">
         <div className="auth-mobile-brand">
           <div className="brand">
-            <BrandLogo />
+            <BrandLogo size="lg" />
           </div>
         </div>
         <div className="auth-card">
