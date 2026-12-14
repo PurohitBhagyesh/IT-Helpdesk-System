@@ -69,10 +69,11 @@ A full-stack **MERN** platform for IT incident intake, automated triage, and tic
 | :--- | :--- | :--- |
 | Employee | `john.doe@company.com` | `employee123` |
 | IT Technician | `alex.staff@helpdesk.com` | `staff123` |
+| Administrator | `admin@helpdesk.com` | `admin123` |
 
-The demo seed intentionally does not include an administrator account. Administrator accounts cannot be edited or deleted through the application.
+Administrator accounts cannot be edited or deleted through the application.
 
-These accounts and three sample tickets are seeded when the database is empty.
+The administrator demo account is added at startup if missing. The other demo accounts and three sample tickets are seeded when the database is empty.
 
 > **Security note:** These are public demo credentials. Remove or change them, and hide the demo account buttons on the login page, before real people use a deployment.
 

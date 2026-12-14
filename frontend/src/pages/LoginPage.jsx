@@ -29,6 +29,14 @@ const DEMO_ACCOUNTS = {
     email: 'alex.staff@helpdesk.com',
     pass: 'staff123',
     description: 'Opens the IT Support Queue to claim unassigned tickets, re-route, and log resolutions.'
+  },
+  admin: {
+    key: 'admin',
+    label: 'System Admin',
+    roleLabel: 'Administrator',
+    email: 'admin@helpdesk.com',
+    pass: 'admin123',
+    description: 'Opens the Admin Dashboard with KPI charts, user provisioning, and enquiry mailbox.'
   }
 };
 
@@ -353,9 +361,13 @@ export function LoginPage({ onLogin }) {
                 </div>
                 <div className="demo-chips">
                   {portal === 'admin' ? (
-                    <span className="demo-chip demo-chip-muted">
-                      No demo administrator account
-                    </span>
+                    <button
+                      type="button"
+                      className={`demo-chip ${selectedDemo?.key === 'admin' ? 'is-selected' : ''}`}
+                      onClick={() => fillDemo(DEMO_ACCOUNTS.admin)}
+                    >
+                      System Admin (Administrator)
+                    </button>
                   ) : (
                     <>
                       <button

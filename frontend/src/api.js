@@ -17,6 +17,22 @@ const SOLUTIONS = {
   ACCESS: 'Verify Caps Lock and account email format, or request a directory credential reset.'
 };
 
+const DEMO_ADMIN = {
+  id: 'u1',
+  name: 'System Administrator',
+  email: 'admin@helpdesk.com',
+  password: 'admin123',
+  role: 'ADMIN',
+  department: 'IT Operations',
+  companyName: 'Acme Global Technologies',
+  employeeIdCode: 'ADM-001'
+};
+
+function includeDemoAdmin(users) {
+  if (users.some(u => String(u.email || '').toLowerCase() === DEMO_ADMIN.email)) return users;
+  return [DEMO_ADMIN, ...users];
+}
+
 function classifyLocally(description = '') {
   const lower = String(description).toLowerCase();
   const scores = { NETWORK: 0, HARDWARE: 0, SOFTWARE: 0, ACCESS: 0 };
@@ -40,25 +56,22 @@ function classifyLocally(description = '') {
 }
 
 async function getSeedUsers() {
-  const protectedAccountFilter = (users) => users.filter(u =>
-    u.employeeIdCode !== 'ADM-001' &&
-    String(u.email || '').toLowerCase() !== 'admin@helpdesk.com'
-  );
-
   const fromDb = await idbGetCollection('users');
   if (fromDb && fromDb.length > 0) {
-    const users = protectedAccountFilter(fromDb);
+    const users = includeDemoAdmin(fromDb);
     localStorage.setItem('mern_demo_users', JSON.stringify(users));
     await idbSetCollection('users', users);
     return users;
   }
   const stored = localStorage.getItem('mern_demo_users');
   if (stored) {
-    const parsed = protectedAccountFilter(JSON.parse(stored));
+    const parsed = includeDemoAdmin(JSON.parse(stored));
+    localStorage.setItem('mern_demo_users', JSON.stringify(parsed));
     await idbSetCollection('users', parsed);
     return parsed;
   }
   const seed = [
+    DEMO_ADMIN,
     { id: 'u2', name: 'Alex Support', email: 'alex.staff@helpdesk.com', password: 'staff123', role: 'IT_STAFF', department: 'IT Support Team', companyName: 'Acme Global Technologies', employeeIdCode: 'TECH-201', experience: '5 Years' },
     { id: 'u3', name: 'Sarah Engineer', email: 'sarah.staff@helpdesk.com', password: 'staff123', role: 'IT_STAFF', department: 'Network Operations', companyName: 'Acme Global Technologies', employeeIdCode: 'TECH-202', experience: '7 Years' },
     { id: 'u4', name: 'John Doe', email: 'john.doe@company.com', password: 'employee123', role: 'EMPLOYEE', department: 'Engineering', companyName: 'Acme Global Technologies', employeeIdCode: 'EMP-101' },
