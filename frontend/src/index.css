@@ -697,6 +697,12 @@ label {
   margin-bottom: 6px;
 }
 
+.req-star {
+  color: #ef4444;
+  margin-left: 3px;
+  font-weight: 500;
+}
+
 .form-control {
   width: 100%;
   min-height: 40px;

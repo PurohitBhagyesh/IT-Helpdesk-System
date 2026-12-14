@@ -196,20 +196,19 @@ export function LoginPage({ onLogin }) {
 
               <form onSubmit={handleSignIn}>
                 <div className="form-group">
-                  <label htmlFor="login-email">Corporate email</label>
+                  <label htmlFor="login-email">Corporate email<span className="req-star">*</span></label>
                   <input
                     id="login-email"
                     type="email"
                     className="form-control"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder={portal === 'admin' ? 'admin@helpdesk.com' : 'name@company.com'}
                     required
                   />
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="login-password">Password</label>
+                  <label htmlFor="login-password">Password<span className="req-star">*</span></label>
                   <input
                     id="login-password"
                     type="password"
@@ -271,46 +270,43 @@ export function LoginPage({ onLogin }) {
 
               <form onSubmit={handleEnrollSubmit}>
                 <div className="form-group">
-                  <label htmlFor="reg-username">Username</label>
+                  <label htmlFor="reg-username">Username<span className="req-star">*</span></label>
                   <input
                     id="reg-username"
                     type="text"
                     className="form-control"
                     value={regUsername}
                     onChange={(e) => setRegUsername(e.target.value)}
-                    placeholder="Admin name"
                     required
                   />
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="reg-company">Organization name</label>
+                  <label htmlFor="reg-company">Organization name<span className="req-star">*</span></label>
                   <input
                     id="reg-company"
                     type="text"
                     className="form-control"
                     value={regCompany}
                     onChange={(e) => setRegCompany(e.target.value)}
-                    placeholder="Acme Global Technologies"
                     required
                   />
                 </div>
 
                 <div className="form-row-2">
                   <div className="form-group">
-                    <label htmlFor="reg-email">Corporate email</label>
+                    <label htmlFor="reg-email">Corporate email<span className="req-star">*</span></label>
                     <input
                       id="reg-email"
                       type="email"
                       className="form-control"
                       value={regEmail}
                       onChange={(e) => setRegEmail(e.target.value)}
-                      placeholder="admin@company.com"
                       required
                     />
                   </div>
                   <div className="form-group">
-                    <label htmlFor="reg-dept">Department</label>
+                    <label htmlFor="reg-dept">Department<span className="req-star">*</span></label>
                     <select
                       id="reg-dept"
                       className="form-control"
@@ -326,7 +322,7 @@ export function LoginPage({ onLogin }) {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="reg-password">Password</label>
+                  <label htmlFor="reg-password">Password<span className="req-star">*</span></label>
                   <input
                     id="reg-password"
                     type="password"
