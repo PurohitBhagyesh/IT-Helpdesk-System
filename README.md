@@ -20,11 +20,12 @@ A minimal, full-stack **MERN** IT incident intake, automated triage, and ticket 
 ## Core Features
 
 - **Dual Portal Authentication & Company Enrollment:**
-  - **Employees Portal:** Dedicated sign-in for Employees and IT Technicians.
-  - **Admin Portal:** Dedicated admin sign-in plus **Enroll your company** onboarding with username, organization name, department selector, and password strength validation (minimum 8 characters, at least 1 uppercase and 1 lowercase letter).
-- **Employee Incident Desk:** Report IT issues cleanly with summary, desk/contact info, and description; backend triage assigns category (`NETWORK`, `HARDWARE`, `SOFTWARE`, `ACCESS`) and priority, and employees track live status and replies.
-- **IT Technician Support Queue:** Claim unassigned tickets (`IN_PROGRESS`), decline or re-route back to the queue with a logged system reason, collaborate in the ticket thread, and close with final resolution notes (`RESOLVED`).
-- **Administrator Console:** Monitor KPI cards alongside interactive **SVG Pie Charts** for **Incidents by category** and **Priority breakdown**, inspect the organization ticket ledger, provision/edit/delete user accounts, and resolve incoming mailbox enquiries.
+  - **Employee & IT Staff Portal:** Dedicated sign-in for Employees and IT Technicians with password visibility toggles, inline validation, and role-labeled demo accounts.
+  - **Admin Portal & Company Enrollment:** Dedicated administrator sign-in plus **Enroll your company** onboarding with organization name, department selection, live password strength checklist (minimum 8 characters, 1 uppercase, 1 lowercase), and password confirmation.
+- **Employee Incident Desk:** Submit hardware, software, network, or access tickets with search and status filters; rule-based keyword triage assigns category, priority, and initial troubleshooting steps automatically.
+- **IT Technician Support Queue:** Filter incoming and assigned queues by priority or keyword, claim open tickets (`IN_PROGRESS`), re-route with logged system reasons, collaborate in the ticket thread, and close with final resolution notes (`RESOLVED`).
+- **Ticket Lifecycle & Activity Timeline:** Track every incident across a 3-stage lifecycle (`Open` → `In progress` → `Resolved`) with chronological activity events and direct messaging.
+- **Administrator Console:** Monitor KPI cards alongside interactive monochrome **SVG Pie Charts** for **Incidents by category** and **Priority breakdown**, filter the organization ticket ledger, provision/edit/delete user accounts, and resolve incoming mailbox enquiries.
 
 ---
 

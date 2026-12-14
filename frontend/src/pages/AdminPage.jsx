@@ -6,10 +6,10 @@ import { PieChart } from '../components/PieChart';
 import { PriorityBadge, StatusBadge } from '../components/StatusBadge';
 
 const CATEGORY_COLORS = {
-  NETWORK: '#3b82f6',
-  HARDWARE: '#93c5fd',
-  SOFTWARE: '#a1a1aa',
-  ACCESS: '#52525b'
+  NETWORK: '#fafafa',
+  HARDWARE: '#b4b4bd',
+  SOFTWARE: '#71717a',
+  ACCESS: '#3f3f46'
 };
 
 const CATEGORY_LABELS = {
@@ -20,9 +20,9 @@ const CATEGORY_LABELS = {
 };
 
 const PRIORITY_COLORS = {
-  HIGH: '#3b82f6',
+  HIGH: '#fafafa',
   MEDIUM: '#a1a1aa',
-  LOW: '#52525b'
+  LOW: '#3f3f46'
 };
 
 const PRIORITY_LABELS = {
