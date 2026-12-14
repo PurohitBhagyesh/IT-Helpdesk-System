@@ -3,7 +3,6 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { BrandLogo } from './BrandLogo';
 import { Modal } from './Modal';
-import { Floating3DWidget } from './SystemScene3D';
 
 export function getHomePath(role) {
   if (role === 'ADMIN') return '/admin';
@@ -147,8 +146,6 @@ export function Layout({ user, onLogout }) {
           </form>
         </Modal>
       )}
-
-      <Floating3DWidget user={user} />
     </div>
   );
 }

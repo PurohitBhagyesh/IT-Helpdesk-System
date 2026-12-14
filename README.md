@@ -76,7 +76,7 @@ ai-it-helpdesk-system/
 │   └── server.js
 ├── frontend/
 │   ├── src/
-│   │   ├── components/  Layout, BrandLogo, Modal, PieChart, SystemScene3D, StatusBadge
+│   │   ├── components/  Layout, BrandLogo, Modal, PieChart, StatusBadge
 │   │   ├── pages/       LoginPage, EmployeePage, StaffPage, AdminPage, TicketDetailsPage
 │   │   ├── api.js       REST client with local fallback
 │   │   └── index.css    Monochrome Obsidian theme (Plus Jakarta Sans, Space Grotesk, IBM Plex Mono)
