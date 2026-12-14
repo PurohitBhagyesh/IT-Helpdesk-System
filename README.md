@@ -85,5 +85,12 @@ ai-it-helpdesk-system/
 │   ├── vercel.json
 │   └── vite.config.js
 ├── render.yaml
+├── LICENSE
 └── README.md
 ```
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).

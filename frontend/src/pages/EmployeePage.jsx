@@ -50,7 +50,6 @@ export function EmployeePage({ user }) {
     <div>
       <div className="page-header">
         <div>
-          <div className="page-meta">{user.companyName}</div>
           <h2>Incident Desk</h2>
           <p className="page-subtitle">Submit IT support requests and track assigned technicians in real time.</p>
         </div>

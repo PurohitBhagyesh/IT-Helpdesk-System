@@ -42,7 +42,6 @@ export function StaffPage({ user }) {
     <div>
       <div className="page-header">
         <div>
-          <div className="page-meta">{user.companyName}</div>
           <h2>Support Queue</h2>
           <p className="page-subtitle">Claim incoming triage tickets, manage assigned work, or re-route to the queue.</p>
         </div>
@@ -80,7 +79,7 @@ export function StaffPage({ user }) {
             <h3>Incoming triage queue</h3>
             <p className="card-subtitle">Open incidents awaiting technician ownership</p>
           </div>
-          <span className="status-badge badge-open"><span className="status-dot" />Open queue</span>
+          <span className="status-badge badge-open">Open queue</span>
         </div>
 
         <div className="table-responsive">
@@ -134,7 +133,7 @@ export function StaffPage({ user }) {
             <h3>My assigned incidents</h3>
             <p className="card-subtitle">Active tickets owned by you</p>
           </div>
-          <span className="status-badge badge-inprogress"><span className="status-dot" />Active</span>
+          <span className="status-badge badge-inprogress">Active</span>
         </div>
 
         <div className="table-responsive">

@@ -8,7 +8,6 @@ export function StatusBadge({ status }) {
   const info = map[status] || map.OPEN;
   return (
     <span className={`status-badge ${info.cls}`}>
-      <span className="status-dot" />
       {info.label}
     </span>
   );

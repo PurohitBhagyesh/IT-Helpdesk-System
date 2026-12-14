@@ -788,33 +788,23 @@ textarea.form-control {
   white-space: nowrap;
 }
 
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--text-muted);
-}
-
 .badge-open {
   color: var(--accent-text);
   background-color: var(--accent-soft);
   border-color: var(--accent-border);
 }
-.badge-open .status-dot { background-color: var(--accent); }
 
 .badge-inprogress {
   color: var(--status-warning);
   background-color: var(--status-warning-soft);
   border-color: var(--status-warning-border);
 }
-.badge-inprogress .status-dot { background-color: var(--status-warning); }
 
 .badge-resolved {
   color: var(--status-positive);
   background-color: var(--status-positive-soft);
   border-color: var(--status-positive-border);
 }
-.badge-resolved .status-dot { background-color: var(--status-positive); }
 
 .priority-high {
   color: var(--status-negative);
@@ -1273,7 +1263,7 @@ textarea.form-control {
   width: 196px;
   height: 196px;
   border-radius: 50%;
-  border: 1px dashed rgba(96, 165, 250, 0.35);
+  border: 1px solid rgba(96, 165, 250, 0.25);
   transform: rotateX(72deg) translateZ(12px);
   pointer-events: none;
 }
@@ -1334,16 +1324,6 @@ textarea.form-control {
   transform: translateX(-50%) translateZ(64px);
   border-color: var(--accent-border);
 }
-
-.hero-node-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.hero-node-dot.is-blue { background-color: var(--accent); }
-.hero-node-dot.is-green { background-color: var(--status-positive); }
-.hero-node-dot.is-amber { background-color: var(--status-warning); }
 
 .hero-node-title {
   font-family: var(--font-display);

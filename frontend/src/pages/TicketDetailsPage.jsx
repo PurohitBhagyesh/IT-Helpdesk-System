@@ -65,13 +65,10 @@ export function TicketDetailsPage({ user }) {
 
       <div className="page-header">
         <div>
-          <div className="page-meta">
-            <span>Incident</span>
-            <span className="code-chip">#{ticket.ticketNumber}</span>
-          </div>
           <h2>{ticket.title}</h2>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <span className="code-chip">#{ticket.ticketNumber}</span>
           <PriorityBadge priority={ticket.priority} />
           <StatusBadge status={ticket.status} />
         </div>

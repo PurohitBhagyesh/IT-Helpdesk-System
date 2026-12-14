@@ -59,17 +59,15 @@ export function Hero3DSystem() {
         <div className="hero-3d-ring" />
 
         <div className="hero-3d-float-node hero-3d-node-1">
-          <span className="hero-node-dot is-blue" />
           <div>
-            <div className="hero-node-title">01 · Incident Intake</div>
+            <div className="hero-node-title">01 Incident Intake</div>
             <div className="hero-node-sub">Structured ticket routing</div>
           </div>
         </div>
 
         <div className="hero-3d-float-node hero-3d-node-2">
-          <span className="hero-node-dot is-green" />
           <div>
-            <div className="hero-node-title">02 · Live Resolution</div>
+            <div className="hero-node-title">02 Live Resolution</div>
             <div className="hero-node-sub">Thread &amp; SLA analytics</div>
           </div>
         </div>
@@ -82,9 +80,8 @@ export function Hero3DSystem() {
         </div>
 
         <div className="hero-3d-float-node hero-3d-node-3">
-          <span className="hero-node-dot is-amber" />
           <div>
-            <div className="hero-node-title">03 · Floating 3D System</div>
+            <div className="hero-node-title">03 Floating 3D System</div>
             <div className="hero-node-sub">IT Helpdesk System Core</div>
           </div>
         </div>

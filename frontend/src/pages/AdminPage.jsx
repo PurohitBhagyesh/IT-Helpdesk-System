@@ -119,7 +119,6 @@ export function AdminPage({ user }) {
     <div>
       <div className="page-header">
         <div>
-          <div className="page-meta">{user.companyName}</div>
           <h2>Operations Overview</h2>
           <p className="page-subtitle">Monitor incident metrics, manage team accounts, and resolve incoming enquiries.</p>
         </div>
@@ -400,7 +399,7 @@ export function AdminPage({ user }) {
                       <td style={{ color: 'var(--text-secondary)' }}>{e.message}</td>
                       <td>
                         <span className={`status-badge ${e.status === 'RESOLVED' ? 'badge-resolved' : 'badge-inprogress'}`}>
-                          <span className="status-dot" />{e.status === 'RESOLVED' ? 'Resolved' : 'Pending'}
+                          {e.status === 'RESOLVED' ? 'Resolved' : 'Pending'}
                         </span>
                       </td>
                       <td className="text-right">

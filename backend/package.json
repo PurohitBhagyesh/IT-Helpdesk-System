@@ -1,6 +1,7 @@
 {
   "name": "mern-helpdesk-backend",
   "version": "1.0.0",
+  "license": "MIT",
   "description": "MERN Stack AI-Based IT Support & Helpdesk Backend (GTU DI05000011 SBT Mini Project)",
   "main": "server.js",
   "type": "commonjs",
