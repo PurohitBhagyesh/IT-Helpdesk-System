@@ -114,8 +114,9 @@ export function Layout({ user, onLogout }) {
               <input className="form-control" value={`${user.name} (${user.email})`} readOnly />
             </div>
             <div className="form-group">
-              <label>ID code</label>
+              <label htmlFor="enquiry-code">ID code<span className="req-star">*</span></label>
               <input
+                id="enquiry-code"
                 className="form-control mono"
                 value={empCode}
                 onChange={(e) => setEmpCode(e.target.value)}
@@ -124,22 +125,24 @@ export function Layout({ user, onLogout }) {
               />
             </div>
             <div className="form-group">
-              <label>Subject</label>
+              <label htmlFor="enquiry-subject">Subject<span className="req-star">*</span></label>
               <input
+                id="enquiry-subject"
                 className="form-control"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                placeholder="Hardware request or escalation"
+                placeholder="Subject"
                 required
               />
             </div>
             <div className="form-group">
-              <label>Message</label>
+              <label htmlFor="enquiry-message">Message<span className="req-star">*</span></label>
               <textarea
+                id="enquiry-message"
                 className="form-control"
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Provide details for the administrator"
+                placeholder="Message"
                 required
               />
             </div>

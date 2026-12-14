@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
@@ -5,7 +7,7 @@ let memoryServer = null;
 
 /**
  * Connects to MongoDB using MONGO_URI / local mongod first,
- * and falls back to an embedded MongoDB instance if local mongod is not running.
+ * and falls back to a persistent local embedded MongoDB instance in backend/localdb.
  */
 async function connectDB() {
   const targetUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/mern_helpdesk';
@@ -15,13 +17,23 @@ async function connectDB() {
     console.log(`MongoDB connected: ${targetUri}`);
     return;
   } catch (err) {
-    console.log('Local MongoDB not reachable on 27017, starting embedded MongoMemoryServer...');
+    console.log('Local MongoDB not reachable on 27017, starting persistent localdb...');
   }
 
-  memoryServer = await MongoMemoryServer.create();
+  const localDbPath = path.join(__dirname, '..', 'localdb');
+  fs.mkdirSync(localDbPath, { recursive: true });
+
+  try {
+    memoryServer = await MongoMemoryServer.create({
+      instance: { dbPath: localDbPath, storageEngine: 'wiredTiger' }
+    });
+  } catch {
+    memoryServer = await MongoMemoryServer.create();
+  }
+
   const memUri = memoryServer.getUri();
   await mongoose.connect(memUri);
-  console.log(`MongoDB (embedded) connected: ${memUri}`);
+  console.log(`MongoDB (localdb) connected: ${memUri}`);
 }
 
 async function disconnectDB() {

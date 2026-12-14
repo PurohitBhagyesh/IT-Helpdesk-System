@@ -88,7 +88,7 @@ export function AdminPage({ user }) {
 
   useEffect(() => {
     refreshAll();
-  }, []);
+  }, [tab]);
 
   async function handleProvision(e) {
     e.preventDefault();

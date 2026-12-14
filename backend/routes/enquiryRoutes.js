@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Enquiry = require('../models/Enquiry');
 
 const router = express.Router();
@@ -20,7 +21,7 @@ router.post('/', async (req, res) => {
     }
 
     const enquiry = await Enquiry.create({
-      senderId,
+      senderId: mongoose.Types.ObjectId.isValid(senderId) ? senderId : undefined,
       senderName: senderName || 'User',
       senderEmail: senderEmail || '',
       senderRole: senderRole || 'EMPLOYEE',

@@ -1,3 +1,5 @@
+import { idbGetCollection, idbSetCollection } from './localDb.js';
+
 const API_BASE = import.meta.env?.VITE_API_URL || '/api';
 
 // Static-host fallback (used automatically when deployed to Vercel without a live backend)
@@ -37,9 +39,18 @@ function classifyLocally(description = '') {
   return { category, priority, suggestedSolution: SOLUTIONS[category] };
 }
 
-function getSeedUsers() {
+async function getSeedUsers() {
+  const fromDb = await idbGetCollection('users');
+  if (fromDb && fromDb.length > 0) {
+    localStorage.setItem('mern_demo_users', JSON.stringify(fromDb));
+    return fromDb;
+  }
   const stored = localStorage.getItem('mern_demo_users');
-  if (stored) return JSON.parse(stored);
+  if (stored) {
+    const parsed = JSON.parse(stored);
+    await idbSetCollection('users', parsed);
+    return parsed;
+  }
   const seed = [
     { id: 'u1', name: 'System Administrator', email: 'admin@helpdesk.com', password: 'admin123', role: 'ADMIN', department: 'IT Operations', companyName: 'Acme Global Technologies', employeeIdCode: 'ADM-001' },
     { id: 'u2', name: 'Alex Support', email: 'alex.staff@helpdesk.com', password: 'staff123', role: 'IT_STAFF', department: 'IT Support Team', companyName: 'Acme Global Technologies', employeeIdCode: 'TECH-201', experience: '5 Years' },
@@ -47,13 +58,27 @@ function getSeedUsers() {
     { id: 'u4', name: 'John Doe', email: 'john.doe@company.com', password: 'employee123', role: 'EMPLOYEE', department: 'Engineering', companyName: 'Acme Global Technologies', employeeIdCode: 'EMP-101' },
     { id: 'u5', name: 'Emily Davis', email: 'emily.davis@company.com', password: 'employee123', role: 'EMPLOYEE', department: 'Finance Operations', companyName: 'Acme Global Technologies', employeeIdCode: 'EMP-102' }
   ];
-  localStorage.setItem('mern_demo_users', JSON.stringify(seed));
+  await saveUsers(seed);
   return seed;
 }
 
-function getSeedTickets() {
+async function saveUsers(users) {
+  localStorage.setItem('mern_demo_users', JSON.stringify(users));
+  await idbSetCollection('users', users);
+}
+
+async function getSeedTickets() {
+  const fromDb = await idbGetCollection('tickets');
+  if (fromDb) {
+    localStorage.setItem('mern_demo_tickets', JSON.stringify(fromDb));
+    return fromDb;
+  }
   const stored = localStorage.getItem('mern_demo_tickets');
-  if (stored) return JSON.parse(stored);
+  if (stored) {
+    const parsed = JSON.parse(stored);
+    await idbSetCollection('tickets', parsed);
+    return parsed;
+  }
   const now = Date.now();
   const seed = [
     {
@@ -112,8 +137,29 @@ function getSeedTickets() {
       messages: []
     }
   ];
-  localStorage.setItem('mern_demo_tickets', JSON.stringify(seed));
+  await saveTickets(seed);
   return seed;
+}
+
+async function saveTickets(tickets) {
+  localStorage.setItem('mern_demo_tickets', JSON.stringify(tickets));
+  await idbSetCollection('tickets', tickets);
+}
+
+async function getLocalEnquiries() {
+  const fromDb = await idbGetCollection('enquiries');
+  if (fromDb) {
+    localStorage.setItem('mern_demo_enquiries', JSON.stringify(fromDb));
+    return fromDb;
+  }
+  const stored = JSON.parse(localStorage.getItem('mern_demo_enquiries') || '[]');
+  if (stored.length > 0) await idbSetCollection('enquiries', stored);
+  return stored;
+}
+
+async function saveLocalEnquiries(list) {
+  localStorage.setItem('mern_demo_enquiries', JSON.stringify(list));
+  await idbSetCollection('enquiries', list);
 }
 
 async function request(path, options = {}) {
@@ -138,7 +184,7 @@ export const api = {
       return await request('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
     } catch (err) {
       if (err.message !== 'BACKEND_UNAVAILABLE' && !err.message.includes('Failed to fetch')) throw err;
-      const users = getSeedUsers();
+      const users = await getSeedUsers();
       const match = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
       if (!match) throw new Error('Invalid email or password.');
       const { password: _pw, ...safe } = match;
@@ -151,7 +197,7 @@ export const api = {
       return await request('/auth/register', { method: 'POST', body: JSON.stringify(payload) });
     } catch (err) {
       if (err.message !== 'BACKEND_UNAVAILABLE' && !err.message.includes('Failed to fetch')) throw err;
-      const users = getSeedUsers();
+      const users = await getSeedUsers();
       const email = String(payload.email || '').toLowerCase().trim();
       const pw = String(payload.password || '');
       if (pw.length < 8 || !/[A-Z]/.test(pw) || !/[a-z]/.test(pw)) {
@@ -173,7 +219,7 @@ export const api = {
         employeeIdCode: `${prefix}-${Math.floor(100 + Math.random() * 900)}`
       };
       users.unshift(created);
-      localStorage.setItem('mern_demo_users', JSON.stringify(users));
+      await saveUsers(users);
       const { password: _pw, ...safe } = created;
       return { success: true, user: safe };
     }
@@ -191,7 +237,7 @@ export const api = {
     try {
       return await request(employeeId ? `/tickets?employeeId=${employeeId}` : '/tickets');
     } catch {
-      const list = getSeedTickets();
+      const list = await getSeedTickets();
       return employeeId ? list.filter(t => t.employeeId === employeeId) : list;
     }
   },
@@ -200,7 +246,7 @@ export const api = {
     try {
       return await request(`/tickets/${id}`);
     } catch {
-      return getSeedTickets().find(t => t._id === id || String(t.ticketNumber) === String(id));
+      return (await getSeedTickets()).find(t => t._id === id || String(t.ticketNumber) === String(id));
     }
   },
 
@@ -208,7 +254,7 @@ export const api = {
     try {
       return await request('/tickets', { method: 'POST', body: JSON.stringify(payload) });
     } catch {
-      const list = getSeedTickets();
+      const list = await getSeedTickets();
       const nextNum = list.reduce((m, t) => Math.max(m, t.ticketNumber || 100), 100) + 1;
       const analysis = classifyLocally(payload.description);
       const item = {
@@ -223,7 +269,7 @@ export const api = {
         messages: []
       };
       list.unshift(item);
-      localStorage.setItem('mern_demo_tickets', JSON.stringify(list));
+      await saveTickets(list);
       return item;
     }
   },
@@ -232,18 +278,18 @@ export const api = {
     try {
       return await request(`/tickets/${id}/status`, { method: 'PUT', body: JSON.stringify({ status, staffId }) });
     } catch {
-      const list = getSeedTickets();
+      const list = await getSeedTickets();
       const t = list.find(x => x._id === id);
       if (t) {
         t.status = status;
         if (staffId) {
-          const staff = getSeedUsers().find(u => u.id === staffId);
+          const staff = (await getSeedUsers()).find(u => u.id === staffId);
           if (staff) {
             t.assignedTo = staff.id;
             t.assignedName = staff.name;
           }
         }
-        localStorage.setItem('mern_demo_tickets', JSON.stringify(list));
+        await saveTickets(list);
       }
       return t;
     }
@@ -253,10 +299,10 @@ export const api = {
     try {
       return await request(`/tickets/${id}/reject`, { method: 'POST', body: JSON.stringify({ staffId, reason }) });
     } catch {
-      const list = getSeedTickets();
+      const list = await getSeedTickets();
       const t = list.find(x => x._id === id);
       if (t) {
-        const staff = getSeedUsers().find(u => u.id === staffId);
+        const staff = (await getSeedUsers()).find(u => u.id === staffId);
         t.assignedTo = null;
         t.assignedName = 'Unassigned';
         t.status = 'OPEN';
@@ -267,7 +313,7 @@ export const api = {
           message: `[Technician re-route]: ${staff ? staff.name : 'IT Technician'} returned this ticket to the queue. Reason: ${reason}`,
           createdAt: new Date().toISOString()
         });
-        localStorage.setItem('mern_demo_tickets', JSON.stringify(list));
+        await saveTickets(list);
       }
       return t;
     }
@@ -280,11 +326,11 @@ export const api = {
         body: JSON.stringify({ senderId, senderName, message })
       });
     } catch {
-      const list = getSeedTickets();
+      const list = await getSeedTickets();
       const t = list.find(x => x._id === id);
       if (t) {
         t.messages.push({ _id: 'm' + Date.now(), senderId, senderName, message, createdAt: new Date().toISOString() });
-        localStorage.setItem('mern_demo_tickets', JSON.stringify(list));
+        await saveTickets(list);
       }
       return t;
     }
@@ -294,12 +340,12 @@ export const api = {
     try {
       return await request(`/tickets/${id}/resolve`, { method: 'POST', body: JSON.stringify({ resolution }) });
     } catch {
-      const list = getSeedTickets();
+      const list = await getSeedTickets();
       const t = list.find(x => x._id === id);
       if (t) {
         t.status = 'RESOLVED';
         t.resolution = resolution;
-        localStorage.setItem('mern_demo_tickets', JSON.stringify(list));
+        await saveTickets(list);
       }
       return t;
     }
@@ -309,7 +355,7 @@ export const api = {
     try {
       return await request('/admin/stats');
     } catch {
-      const list = getSeedTickets();
+      const list = await getSeedTickets();
       const categories = { NETWORK: 0, HARDWARE: 0, SOFTWARE: 0, ACCESS: 0 };
       const priorities = { LOW: 0, MEDIUM: 0, HIGH: 0 };
       list.forEach(t => {
@@ -331,7 +377,7 @@ export const api = {
     try {
       return await request('/users');
     } catch {
-      return getSeedUsers().map(({ password: _p, ...u }) => u);
+      return (await getSeedUsers()).map(({ password: _p, ...u }) => u);
     }
   },
 
@@ -339,10 +385,10 @@ export const api = {
     try {
       return await request('/users', { method: 'POST', body: JSON.stringify(payload) });
     } catch {
-      const users = getSeedUsers();
+      const users = await getSeedUsers();
       const created = { ...payload, id: 'u' + Date.now(), companyName: 'Acme Global Technologies' };
       users.unshift(created);
-      localStorage.setItem('mern_demo_users', JSON.stringify(users));
+      await saveUsers(users);
       const { password: _p, ...safe } = created;
       return { success: true, user: safe };
     }
@@ -352,11 +398,11 @@ export const api = {
     try {
       return await request(`/users/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
     } catch {
-      const users = getSeedUsers();
+      const users = await getSeedUsers();
       const idx = users.findIndex(u => u.id === id);
       if (idx !== -1) {
         users[idx] = { ...users[idx], ...payload };
-        localStorage.setItem('mern_demo_users', JSON.stringify(users));
+        await saveUsers(users);
       }
       return { success: true, user: users[idx] };
     }
@@ -366,8 +412,8 @@ export const api = {
     try {
       return await request(`/users/${id}`, { method: 'DELETE' });
     } catch {
-      const users = getSeedUsers().filter(u => u.id !== id);
-      localStorage.setItem('mern_demo_users', JSON.stringify(users));
+      const users = (await getSeedUsers()).filter(u => u.id !== id);
+      await saveUsers(users);
       return { success: true };
     }
   },
@@ -376,7 +422,7 @@ export const api = {
     try {
       return await request('/enquiries');
     } catch {
-      return JSON.parse(localStorage.getItem('mern_demo_enquiries') || '[]');
+      return await getLocalEnquiries();
     }
   },
 
@@ -384,10 +430,10 @@ export const api = {
     try {
       return await request('/enquiries', { method: 'POST', body: JSON.stringify(payload) });
     } catch {
-      const list = JSON.parse(localStorage.getItem('mern_demo_enquiries') || '[]');
+      const list = await getLocalEnquiries();
       const item = { _id: 'e' + Date.now(), ...payload, status: 'PENDING', createdAt: new Date().toISOString() };
       list.unshift(item);
-      localStorage.setItem('mern_demo_enquiries', JSON.stringify(list));
+      await saveLocalEnquiries(list);
       return item;
     }
   },
@@ -396,11 +442,11 @@ export const api = {
     try {
       return await request(`/enquiries/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) });
     } catch {
-      const list = JSON.parse(localStorage.getItem('mern_demo_enquiries') || '[]');
+      const list = await getLocalEnquiries();
       const item = list.find(e => e._id === id);
       if (item) {
         item.status = status;
-        localStorage.setItem('mern_demo_enquiries', JSON.stringify(list));
+        await saveLocalEnquiries(list);
       }
       return item;
     }
