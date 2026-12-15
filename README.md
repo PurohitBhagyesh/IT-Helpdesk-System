@@ -90,7 +90,9 @@ flowchart LR
     UR[UptimeRobot] -.->|ping /api/health<br/>every 5 min| R
 ```
 
-In the hosted deployment, Vercel serves the React app on the custom domain. It calls the Express REST API on Render, which stores application data in MongoDB. An uptime monitor pings the health endpoint to reduce cold starts on Render's free plan.
+In the hosted deployment, Vercel serves the React app on the custom domain. It calls the Express REST API on Render, which stores application data in MongoDB Atlas (`Cluster0`, `helpdesk` database). An uptime monitor pings the health endpoint to reduce cold starts on Render's free plan.
+
+![IT Helpdesk System Architecture](purohitbhagyesh-it-helpdesk-system-diagram.png)
 
 ---
 
